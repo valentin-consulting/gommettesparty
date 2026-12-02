@@ -1,0 +1,1 @@
+ALTER TABLE "LoginSession" RENAME TO "login_session";

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:19.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gommettesparty
+      POSTGRES_PASSWORD: gommettesparty
+      POSTGRES_DB: gommettesparty
+      PGPORT: 55530
+    ports:
+      - '55530:55530'
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gommettesparty -d gommettesparty -p 55530']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

@@ -1,0 +1,33 @@
+{
+  "name": "gommettesparty",
+  "private": true,
+  "workspaces": [
+    "workspace/front",
+    "workspace/back"
+  ],
+  "scripts": {
+    "front:dev": "yarn workspace @gommettesparty/front dev",
+    "back:dev": "yarn workspace @gommettesparty/back dev",
+    "back:migrations:generate": "yarn workspace @gommettesparty/back migrations:generate",
+    "back:migrations:run": "yarn workspace @gommettesparty/back migrations:run",
+    "typecheck": "yarn workspace @gommettesparty/back exec tsc -b -w ../../tsconfig.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.74.0"
+  },
+  "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba"
+}

@@ -1,0 +1,4 @@
+{
+  "files": [],
+  "references": [{ "path": "workspace/front" }, { "path": "workspace/back" }]
+}

@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "composite": true,
+    "declaration": true,
+    "sourceMap": true,
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@gommettesparty/front/*.tsx": ["../front/dist-types/*.d.ts"],
+      "@gommettesparty/front/*.ts": ["../front/dist-types/*.d.ts"],
+      "@gommettesparty/front/*.js": ["../front/dist-types/*.d.ts"],
+      "@gommettesparty/front/*": ["../front/src/*"]
+    }
+  },
+  "include": ["src"]
+}
