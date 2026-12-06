@@ -22,6 +22,27 @@
       "when": 1796240046244,
       "tag": "0002_jittery_shotgun",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796536243547,
+      "tag": "0003_mighty_warbound",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796536318206,
+      "tag": "0004_foamy_vanisher",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796536860594,
+      "tag": "0005_tan_puff_adder",
+      "breakpoints": true
     }
   ]
 }

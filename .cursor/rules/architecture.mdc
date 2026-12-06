@@ -1,0 +1,79 @@
+---
+description: Dossiers et conventions du monorepo Gommettes Party
+alwaysApply: true
+---
+
+# Architecture — Gommettes Party
+
+Monorepo Yarn 4. Trois workspaces, déclarés dans le `package.json` racine.
+
+| Dossier             | Package                   | Rôle                                              |
+| ------------------- | ------------------------- | ------------------------------------------------- |
+| `workspace/front`   | `@gommettesparty/front`   | Application React, et types partagés avec le back |
+| `workspace/console` | `@gommettesparty/console` | Console React                                     |
+| `workspace/back`    | `@gommettesparty/back`    | API Express                                       |
+
+Le back dépend du front (`workspace:*`). Les types communs vivent dans le front. Le champ `exports` du front (`"./*"` → `./src/*`) permet au back d'importer ces fichiers.
+
+## Racine
+
+- `package.json` — workspaces et scripts : `front:dev`, `console:dev`, `back:dev`, `back:cli`, `back:migrations:generate`, `back:migrations:run`, `typecheck`, `lint`, `format`.
+- `tsconfig.json` — projet TypeScript composite qui référence les trois workspaces.
+- `eslint.config.mjs` — ESLint racine. `unused-imports` est une erreur. Les règles React s'appliquent à `workspace/front/src` et `workspace/console/src`.
+- `.prettierrc.json` — pas de point-virgule, quotes simples, trailing comma, largeur 80, fins de ligne LF.
+- `docker-compose.yml` — Postgres local, port 55530.
+
+## Back — `workspace/back`
+
+TypeScript `NodeNext`, ESM, `strict`, `noUncheckedIndexedAccess`. Les imports relatifs portent le suffixe `.js`. La compilation sort dans `dist`.
+
+| Dossier                   | Rôle                                                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`            | Composition : environnement, pool Postgres, Drizzle, Express, routeur `/api`, container, puis appel des modules. Exporte les types `Database`, `Schema`, `ExpressApp`. |
+| `src/cli.ts`              | Point d'entrée du CLI Commander, nommé `gommettesparty`. Lancé par `yarn back:cli`.                                                                                    |
+| `src/modules`             | Un fichier par domaine. Chaque module est une fonction async, default export, qui reçoit un `Container` typé et monte ses routes sur le routeur `Api`.                 |
+| `src/database`            | Schéma Drizzle (`schema.ts`). Une table exportée par entité.                                                                                                           |
+| `drizzle`                 | Migrations générées par drizzle-kit. À commiter.                                                                                                                       |
+| `src/toolbox/container`   | Injection de dépendances.                                                                                                                                              |
+| `src/toolbox/environment` | Lecture de la configuration.                                                                                                                                           |
+| `src/toolbox/drizzle`     | `oneOrFail` et `oneOrNull`, pour une requête censée retourner une ligne.                                                                                               |
+| `src/toolbox/schema`      | Schémas superstruct réutilisables.                                                                                                                                     |
+
+`tsconfig.src.json` redirige les imports `@gommettesparty/front/*` vers `workspace/front/dist-types`, avec repli sur les sources du front.
+
+## Front — `workspace/front`
+
+React, Vite, Emotion (`jsxImportSource`), TanStack Query, Jotai, Axios. TypeScript en mode bundler, `verbatimModuleSyntax`. Les déclarations émises vont dans `dist-types`, consommées par le back. `public` contient les fichiers statiques servis tels quels.
+
+| Dossier          | Rôle                                                                                                                            |
+|------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `src/main.tsx`   | Bootstrap : racine React, `QueryClientProvider`, `Provider` Jotai, reset CSS, style global, `TextStyle` par défaut. |
+| `src/App.tsx`    | Composant racine de l'application.                                                                                              |
+| `src/components` | Primitifs d'interface, un composant par fichier.                                                                                |
+| `src/screens`    | Écrans, assemblés à partir des composants. L'état d'écran reste dans l'écran.                                                   |
+| `src/services`   | Accès extérieurs : HTTP (`api.ts`), variables d'environnement (`environment.ts`), bus d'événements (`events.ts`).               |
+| `src/models`     | Types partagés avec le back.                                                                                                    |
+| `src/constants`  | Jetons visuels : couleurs, espacements.                                                                                         |
+| `src/utilities`  | Fonctions et contextes transverses, sans JSX de composant.                                                                      |
+
+## Console — `workspace/console`
+
+Vite, React, TypeScript, Emotion (`jsxImportSource`), Jotai, Reshaped, Superstruct. Le serveur de dev écoute sur le port 55540. `src/main.tsx` monte `Provider` Jotai et `Reshaped`.
+
+## Conventions
+
+**Un module back.** Fichier dans `src/modules`. Type de dépendances étroit, fonction async qui fait `container.get(...)`, routes enregistrées sur `Api`. Le préfixe `/api` est déjà posé dans `index.ts`. Le module est appelé depuis `index.ts`.
+
+**Le container.** `register(nom, factory async)` retourne un nouveau container dont le type inclut le composant. `get` instancie une fois et met en cache. Un module ne déclare que les composants qu'il résout.
+
+**La configuration.** Côté back, `Environment` (`loadFile`, puis `findString`, `searchString`, `findNumber`, `findDuration`). Les valeurs interpolent `${VAR}`. Côté front, `getEnvironmentVariable` dans `services/environment.ts`, alimenté par les variables `VITE_*` et validé par superstruct. Le reste du code passe par ces deux accès.
+
+**Les entrées HTTP.** Le body est validé au bord de la route avec `create(valeur, schéma)` de superstruct. Un schéma réutilisable va dans `src/toolbox/schema`.
+
+**La base.** Schéma dans `src/database/schema.ts`. Les identifiants sont des UUID produits par le code. Après un changement de schéma : `yarn back:migrations:generate`, puis `yarn back:migrations:run`. Une lecture qui attend une ligne se termine par `oneOrFail` ou `oneOrNull`.
+
+**Les types partagés.** Ils vivent dans `workspace/front/src/models`. Le back les importe avec le suffixe `.js`, par exemple `@gommettesparty/front/models/User.js`.
+
+**L'accès HTTP côté front.** Tout passe par `services/api.ts`. Une lecture est une factory qui retourne un `ApiResource`, consommée avec `useData`. Une écriture est une factory qui retourne un `ApiMutation`, consommée avec `useSubmit`. Le client Axios a `withCredentials: true`.
+
+**L'interface.** Un composant par fichier, default export, styles Emotion. Les couleurs viennent de `constants/colors.ts`, les espacements de `constants/spacing.ts`. Le texte passe par `Text` et `TextStyle` : la police, la taille, la graisse et l'alignement se propagent par un contexte React (`utilities/text.ts`), fusionné du parent vers l'enfant. Un écran se compose avec `Page`, `PageHeader`, `PageIntro`, `WithSpace`, `Spacer` et `Card`.

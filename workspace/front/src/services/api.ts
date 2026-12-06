@@ -2,15 +2,29 @@ import axios from 'axios'
 import { getEnvironmentVariable } from './environment'
 import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import type { User } from '../models/User'
+import { dispatch } from './events'
+import { httpRequestEnded } from '../constants/events'
 
 const apiUrl = getEnvironmentVariable('apiUrl')
 
 export const queryClient = new QueryClient()
+export type QueryTags = Array<unknown>
 
 const api = axios.create({
   baseURL: apiUrl,
   withCredentials: true,
 })
+
+api.interceptors.response.use(
+  (response) => {
+    dispatch(httpRequestEnded, undefined)
+    return response
+  },
+  (error) => {
+    dispatch(httpRequestEnded, error)
+    throw error
+  },
+)
 
 async function get<Output>(...params: Parameters<typeof api.get>) {
   const response = await api.get<Output>(...params)
@@ -23,9 +37,9 @@ async function post<Output>(...params: Parameters<typeof api.post>) {
 }
 
 class ApiResource<Output> {
-  readonly key: Array<string>
+  readonly key: QueryTags
   readonly fn: () => Promise<Output>
-  constructor(key: Array<string>, fn: () => Promise<Output>) {
+  constructor(key: QueryTags, fn: () => Promise<Output>) {
     this.key = key
     this.fn = fn
   }
@@ -44,6 +58,15 @@ export function useData<Output>(apiResource: ApiResource<Output>) {
     queryFn: apiResource.fn,
   })
   return query.data
+}
+
+export function reload(filter: (keys: QueryTags) => boolean) {
+  queryClient.invalidateQueries({
+    predicate: (q) => {
+      if (!q.queryKey) return false
+      return filter([...q.queryKey])
+    },
+  })
 }
 
 export function useSubmit<Params, Output>(
@@ -65,6 +88,10 @@ export function login() {
   return new ApiMutation((email: string) =>
     post<{ id: string; email: string }>('/login', { email }),
   )
+}
+
+export function logout() {
+  return new ApiMutation(() => post<void>('/logout'))
 }
 
 export function verifyCode() {

@@ -98,6 +98,11 @@ export class Environment {
     else return ms(value as StringValue)
   }
 
+  findBoolean(key: string): boolean {
+    const value = this.find(key)
+    return value === 'true' || value === '1'
+  }
+
   private find(key: string): string {
     const value = this.get(key)
     if (!value) {

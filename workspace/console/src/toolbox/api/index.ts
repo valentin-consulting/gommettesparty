@@ -1,0 +1,104 @@
+import axios from 'axios'
+import {
+  QueryClient,
+  useMutation,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
+
+import { getEnvironmentVariable } from '../environment'
+import type { Game } from '../../models/Game'
+
+const apiUrl = getEnvironmentVariable('apiUrl')
+
+export const queryClient = new QueryClient()
+export type QueryTags = Array<unknown>
+
+const api = axios.create({
+  baseURL: apiUrl,
+  withCredentials: true,
+})
+
+// api.interceptors.response.use(
+//   (response) => {
+//     dispatch(httpRequestEnded, undefined)
+//     return response
+//   },
+//   (error) => {
+//     dispatch(httpRequestEnded, error)
+//     throw error
+//   },
+// )
+
+async function get<Output>(...params: Parameters<typeof api.get>) {
+  const response = await api.get<Output>(...params)
+  return response.data
+}
+
+async function post<Output>(...params: Parameters<typeof api.post>) {
+  const response = await api.post<Output>(...params)
+  return response.data
+}
+
+class ApiResource<Output> {
+  readonly key: QueryTags
+  readonly fn: () => Promise<Output>
+  constructor(key: QueryTags, fn: () => Promise<Output>) {
+    this.key = key
+    this.fn = fn
+  }
+}
+
+class ApiMutation<Params, Output> {
+  readonly fn: (params: Params) => Promise<Output>
+  constructor(fn: (params: Params) => Promise<Output>) {
+    this.fn = fn
+  }
+}
+
+export function useData<Output>(apiResource: ApiResource<Output>) {
+  const query = useSuspenseQuery({
+    queryKey: apiResource.key,
+    queryFn: apiResource.fn,
+  })
+  return query.data as Output
+}
+
+export function reload(filter: (keys: QueryTags) => boolean) {
+  queryClient.invalidateQueries({
+    predicate: (q) => {
+      if (!q.queryKey) return false
+      return filter([...q.queryKey])
+    },
+  })
+}
+
+export function useSubmit<Params, Output>(
+  apiMutation: ApiMutation<Params, Output>,
+) {
+  const mutation = useMutation({
+    mutationFn: apiMutation.fn,
+  })
+  return (params: Params) => mutation.mutateAsync(params)
+}
+
+// Routes
+
+export function getGames() {
+  return new ApiResource(['games'], () => get<Array<Game>>('/games'))
+}
+
+// export function login() {
+//   return new ApiMutation((email: string) =>
+//     post<{ id: string; email: string }>('/login', { email }),
+//   )
+// }
+
+// export function logout() {
+//   return new ApiMutation(() => post<void>('/logout'))
+// }
+
+// export function verifyCode() {
+//   return new ApiMutation((params: { sessionId: string; code: string }) =>
+//     post<void>('/verify-code', params),
+//   )
+// }

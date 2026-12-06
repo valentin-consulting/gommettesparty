@@ -3,11 +3,14 @@
   "private": true,
   "workspaces": [
     "workspace/front",
+    "workspace/console",
     "workspace/back"
   ],
   "scripts": {
     "front:dev": "yarn workspace @gommettesparty/front dev",
+    "console:dev": "yarn workspace @gommettesparty/console dev",
     "back:dev": "yarn workspace @gommettesparty/back dev",
+    "back:cli": "yarn workspace @gommettesparty/back cli",
     "back:migrations:generate": "yarn workspace @gommettesparty/back migrations:generate",
     "back:migrations:run": "yarn workspace @gommettesparty/back migrations:run",
     "typecheck": "yarn workspace @gommettesparty/back exec tsc -b -w ../../tsconfig.json",

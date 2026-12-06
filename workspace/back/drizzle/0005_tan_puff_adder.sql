@@ -1,0 +1,1 @@
+ALTER TABLE "game" ADD COLUMN "player_code" text NOT NULL;

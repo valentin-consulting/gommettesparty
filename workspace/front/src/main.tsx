@@ -5,7 +5,9 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import TextStyle from './components/TextStyle.tsx'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { Provider } from 'jotai'
 import { queryClient } from './services/api.ts'
+import { store } from './services/auth.ts'
 
 const globalStyle = css({
   '*': {
@@ -16,10 +18,12 @@ const globalStyle = css({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <Global styles={globalStyle} />
-      <TextStyle font="normal">
-        <App />
-      </TextStyle>
+      <Provider store={store}>
+        <Global styles={globalStyle} />
+        <TextStyle font="normal">
+          <App />
+        </TextStyle>
+      </Provider>
     </QueryClientProvider>
   </StrictMode>,
 )

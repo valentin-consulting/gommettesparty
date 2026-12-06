@@ -1,13 +1,16 @@
 import { css } from '@emotion/react'
 import { ArrowLeft, LogIn, User } from 'iconoir-react'
-import { getMe, useData } from '../services/api'
+import { useIsLoggedIn } from '../services/auth'
+import { logout, useSubmit } from '../services/api'
 
 type PageHeaderProps = {
   back: boolean
 }
 
 export default function PageHeader(props: PageHeaderProps) {
-  const me = useData(getMe())
+  const [loggedIn] = useIsLoggedIn()
+
+  const onLogout = useSubmit(logout())
 
   const pageHeaderCss = css({
     display: 'flex',
@@ -20,7 +23,13 @@ export default function PageHeader(props: PageHeaderProps) {
     <div css={pageHeaderCss}>
       <ArrowLeft />
       <div css={css({ flex: 1 })}></div>
-      {me ? <User /> : <LogIn />}
+      {loggedIn ? (
+        <div onClick={onLogout}>
+          <User />
+        </div>
+      ) : (
+        <LogIn />
+      )}
     </div>
   )
 }
