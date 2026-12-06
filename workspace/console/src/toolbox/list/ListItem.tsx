@@ -26,7 +26,7 @@ const mediaCss = css({
 
 type ListItemProps = {
   label: string
-  help: ReactNode
+  help?: ReactNode
   action?: Action
   icon?: IconName
   image?: string
