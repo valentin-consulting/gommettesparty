@@ -39,6 +39,11 @@ async function post<Output>(...params: Parameters<typeof api.post>) {
   return response.data
 }
 
+async function patch<Output>(...params: Parameters<typeof api.patch>) {
+  const response = await api.patch<Output>(...params)
+  return response.data
+}
+
 class ApiResource<Output> {
   readonly key: QueryTags
   readonly fn: () => Promise<Output>
@@ -85,6 +90,22 @@ export function useSubmit<Params, Output>(
 
 export function getGames() {
   return new ApiResource(['games'], () => get<Array<Game>>('/games'))
+}
+
+export function createGame() {
+  return new ApiMutation((params: { label: string }) =>
+    post<Game>('/games', params),
+  )
+}
+
+export function getGame(id: string) {
+  return new ApiResource(['games', id], () => get<Game>(`/games/${id}`))
+}
+
+export function updateGame(id: string) {
+  return new ApiMutation((params: { label: string }) =>
+    patch<Game>(`/games/${id}`, params),
+  )
 }
 
 // export function login() {

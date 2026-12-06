@@ -4,7 +4,8 @@ import EmptyView from '../../../toolbox/empty/EmptyView'
 import List from '../../../toolbox/list/List'
 import Spacer from '../../../toolbox/space/Spacer'
 import { WithSpace } from '../../../toolbox/space/WithSpace'
-import { newGameRoute } from '../navigation'
+import { gameRoute, newGameRoute } from '../navigation'
+import ListItem from '../../../toolbox/list/ListItem'
 
 export default function Games() {
   const games = useData(getGames())
@@ -19,7 +20,12 @@ export default function Games() {
         <List
           items={games}
           keyExtractor={(game) => game.id}
-          children={(game) => <div>{game.name}</div>}
+          children={(g) => (
+            <ListItem
+              label={g.label}
+              action={gameRoute.getLocation({ pathParams: { game: g.id } })}
+            />
+          )}
           onCreate={newGameRoute.getLocation()}
           empty={
             <EmptyView

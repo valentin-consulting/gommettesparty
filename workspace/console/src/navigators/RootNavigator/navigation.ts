@@ -1,4 +1,5 @@
 import { object, string } from 'superstruct'
+import '../../toolbox/parsing/superstruct'
 import RouteNavigator from '../../toolbox/routing/Navigator'
 import Route from '../../toolbox/routing/Route'
 
