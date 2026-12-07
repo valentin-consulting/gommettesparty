@@ -1,32 +1,27 @@
 import { Router } from 'express'
-import { Database, Schema } from '../index.js'
 import Container from '../toolbox/container/Container.js'
 import { Environment } from '../toolbox/environment/Environement.js'
 import { create, object, string } from 'superstruct'
-import { asc, eq } from 'drizzle-orm'
-import oneOrNull from '../toolbox/drizzle/oneOrNull.js'
 import { v4 } from 'uuid'
-import oneOrFail from '../toolbox/drizzle/oneOrFail.js'
 import { customAlphabet } from 'nanoid'
 import { emailSchema } from '../toolbox/schema/email.js'
 import { Request } from 'express'
+import Data from '../transversal/data/Data.js'
 
 type AuthDependencies = {
   Environment: Environment
-  Api: Router
-  Database: Database
-  Schema: Schema
+  Data: Data
+  PlayApi: Router
 }
 
 export default async function auth(container: Container<AuthDependencies>) {
-  const api = await container.get('Api')
-  const database = await container.get('Database')
-  const schema = await container.get('Schema')
+  const api = await container.get('PlayApi')
+  const data = await container.get('Data')
   const environment = await container.get('Environment')
   const secure = !environment.findBoolean('USE_UNSECURE_AUTH_COOKIES')
 
   api.get('/me', async (req, res) => {
-    const login = await searchUserAndSession(container, req)
+    const login = await searchUserAndSession(data, req)
 
     if (!login) {
       res.status(204).end()
@@ -44,22 +39,18 @@ export default async function auth(container: Container<AuthDependencies>) {
     )
     const email = payload.email
 
-    await database
-      .delete(schema.LoginSession)
-      .where(eq(schema.LoginSession.email, email))
+    await data.deleteLoginSessionByEmail(email)
 
-    const code = await createUniqueLoginCode(database, schema)
+    const code = await createUniqueLoginCode(data)
     console.log(code)
     const id = v4()
-    await database.insert(schema.LoginSession).values({ id, email, code })
+    await data.createLoginSession({ id, email, code })
     res.json({ id, email })
   })
 
   api.post('/logout', async (req, res) => {
-    const login = await findUserAndSession(container, req)
-    await database
-      .delete(schema.UserSession)
-      .where(eq(schema.UserSession.id, login.session.id))
+    const login = await findUserAndSession(data, req)
+    await data.deleteUserSessionById(login.session.id)
 
     res.cookie('gommettesparty-session', '', {
       httpOnly: true,
@@ -84,34 +75,23 @@ export default async function auth(container: Container<AuthDependencies>) {
       }),
     )
 
-    const session = await database
-      .select()
-      .from(schema.LoginSession)
-      .where(eq(schema.LoginSession.id, payload.sessionId))
-      .then(oneOrFail)
+    const session = await data.selectLoginSessionById(payload.sessionId)
 
-    await database
-      .delete(schema.LoginSession)
-      .where(eq(schema.LoginSession.id, session.id))
+    await data.deleteLoginSessionById(session.id)
 
-    const existingUser = await database
-      .select()
-      .from(schema.User)
-      .where(eq(schema.User.email, session.email))
-      .orderBy(asc(schema.User.createdAt))
-      .limit(1)
-      .then(oneOrNull)
+    const existingUser = await data.selectUserByEmail(session.email)
 
     const user = existingUser
       ? existingUser
-      : await database
-          .insert(schema.User)
-          .values({ id: v4(), email: session.email })
-          .returning()
-          .then(oneOrFail)
+      : await data.insertUser({
+          id: v4(),
+          email: session.email,
+          createdAt: new Date(),
+          name: null,
+        })
 
     const userSessionId = v4()
-    await database.insert(schema.UserSession).values({
+    await data.createUserSession({
       id: userSessionId,
       user: user.id,
     })
@@ -132,49 +112,25 @@ export default async function auth(container: Container<AuthDependencies>) {
 
 const generateLoginCode = customAlphabet('0123456789', 6)
 
-async function createUniqueLoginCode(database: Database, schema: Schema) {
+async function createUniqueLoginCode(data: Data) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const code = generateLoginCode()
-    const existing = await database
-      .select({ id: schema.LoginSession.id })
-      .from(schema.LoginSession)
-      .where(eq(schema.LoginSession.code, code))
-      .limit(1)
-    if (existing.length === 0) return code
+    const existing = await data.selectLoginSessionByCode(code)
+    if (!existing) return code
   }
   throw new Error('Could not generate a unique login code')
 }
 
-export async function searchUserAndSession(
-  container: Container<AuthDependencies>,
-  req: Request,
-) {
-  const database = await container.get('Database')
-  const schema = await container.get('Schema')
-
+export async function searchUserAndSession(data: Data, req: Request) {
   const sessionId = req.cookies['gommettesparty-session']
   if (!sessionId) return null
-
-  const session = await database
-    .select()
-    .from(schema.UserSession)
-    .where(eq(schema.UserSession.id, sessionId))
-    .then(oneOrFail)
-
-  const user = await database
-    .select()
-    .from(schema.User)
-    .where(eq(schema.User.id, session.user))
-    .then(oneOrFail)
-
+  const session = await data.selectUserSessionById(sessionId)
+  const user = await data.selectUserById(session.user)
   return { session, user }
 }
 
-export async function findUserAndSession(
-  container: Container<AuthDependencies>,
-  req: Request,
-) {
-  const search = await searchUserAndSession(container, req)
+export async function findUserAndSession(data: Data, req: Request) {
+  const search = await searchUserAndSession(data, req)
   if (!search) throw new Error('User not found')
   return search
 }

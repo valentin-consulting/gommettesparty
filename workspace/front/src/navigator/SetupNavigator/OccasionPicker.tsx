@@ -1,4 +1,3 @@
-import { InfoCircle } from 'iconoir-react'
 import { useState } from 'react'
 import Page from '../../components/Page'
 import PageHeader from '../../components/PageHeader'
@@ -72,7 +71,7 @@ export default function OccasionPicker() {
           <TextInput value={players} onChange={setPlayers} />
           <Spacer size="xs" />
           <Info
-            icon={InfoCircle}
+            icon="info"
             text="Ces prénoms apparaîtront sur l'application des joueurs et sur les supports que vous leur remettrez"
             color={colors.green}
           />

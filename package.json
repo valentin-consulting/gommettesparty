@@ -14,7 +14,7 @@
     "back:cli": "yarn workspace @gommettesparty/back cli",
     "back:migrations:generate": "yarn workspace @gommettesparty/back migrations:generate",
     "back:migrations:run": "yarn workspace @gommettesparty/back migrations:run",
-    "typecheck": "yarn workspace @gommettesparty/back exec tsc -b -w ../../tsconfig.json",
+    "typecheck": "node scripts/typecheck.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

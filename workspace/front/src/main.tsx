@@ -1,5 +1,5 @@
 import { Global, css } from '@emotion/react'
-import 'reset-css'
+import 'reset-css/reset.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
@@ -8,6 +8,8 @@ import { Provider } from 'jotai'
 import { queryClient } from './services/api.ts'
 import { store } from './services/auth.ts'
 import TextStyle from '@gommettesparty/toolbox/text/TextStyle.js'
+import { registerSuperstructParser } from '@gommettesparty/toolbox/parsing/superstruct.js'
+registerSuperstructParser()
 
 const globalStyle = css({
   '*': {

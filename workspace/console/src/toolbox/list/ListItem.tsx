@@ -4,11 +4,11 @@ import type { ReactNode } from 'react'
 import { getSpaceVariable } from '../space/utilities'
 import { WithSpace } from '../space/WithSpace'
 import { useTheme } from '../theme/hooks'
-import type { IconName } from '../icon/types'
+import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 import T from '@gommettesparty/toolbox/text/T.js'
 import Link from '../action/Link'
 import { Asset } from '../asset/Asset'
-import Icon from '../icon'
+import Icon from '@gommettesparty/toolbox/icon/index.js'
 import type { Action } from '../action/Action'
 
 const MEDIA_SIZE = getSpaceVariable(8)

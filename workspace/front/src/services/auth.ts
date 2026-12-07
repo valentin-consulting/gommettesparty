@@ -1,13 +1,12 @@
 import Cookies from 'js-cookie'
 import { atom, getDefaultStore, useAtom } from 'jotai'
-import { httpRequestEnded } from '../constants/events'
 import { getMe, reload, useData } from './api'
-import { on } from './events'
+import dispatcher, { httpRequestEnded } from './dispatcher'
 
 export const loggedinAtom = atom(isLoggedIn())
 export const store = getDefaultStore()
 
-on(httpRequestEnded, () => {
+dispatcher.on(httpRequestEnded, () => {
   const loggedIn = isLoggedIn()
   store.set(loggedinAtom, loggedIn)
 })

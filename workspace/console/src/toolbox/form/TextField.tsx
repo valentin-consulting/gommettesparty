@@ -26,7 +26,7 @@ export default function TextField(props: TextFieldProps) {
 
   const { isDirty, setDirty } = useFieldDirtyness(props)
 
-  const validity = useValidity(props, [validationFn(type, (v) => {})])
+  const validity = useValidity(props, [validationFn(type, () => {})])
 
   const onFieldChange = (e: RChangeEvent<string>) => {
     const { value } = e

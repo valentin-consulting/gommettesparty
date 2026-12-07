@@ -1,9 +1,13 @@
 import axios from 'axios'
 import { getEnvironmentVariable } from './environment'
-import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
+import {
+  QueryClient,
+  useMutation,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
 import type { User } from '../models/User'
-import { dispatch } from './events'
-import { httpRequestEnded } from '../constants/events'
+import type { Player } from '../models/Player'
+import dispatcher, { httpRequestEnded } from './dispatcher'
 
 const apiUrl = getEnvironmentVariable('apiUrl')
 
@@ -17,11 +21,11 @@ const api = axios.create({
 
 api.interceptors.response.use(
   (response) => {
-    dispatch(httpRequestEnded, undefined)
+    dispatcher.dispatch(httpRequestEnded, undefined)
     return response
   },
   (error) => {
-    dispatch(httpRequestEnded, error)
+    dispatcher.dispatch(httpRequestEnded, error)
     throw error
   },
 )
@@ -53,7 +57,7 @@ class ApiMutation<Params, Output> {
 }
 
 export function useData<Output>(apiResource: ApiResource<Output>) {
-  const query = useQuery({
+  const query = useSuspenseQuery({
     queryKey: apiResource.key,
     queryFn: apiResource.fn,
   })
@@ -97,5 +101,19 @@ export function logout() {
 export function verifyCode() {
   return new ApiMutation((params: { sessionId: string; code: string }) =>
     post<void>('/verify-code', params),
+  )
+}
+
+export function getPlayers(code: string) {
+  return new ApiResource(['players', code], () =>
+    get<Array<Player>>('/players', { params: { code } }),
+  )
+}
+
+export function linkPlayer() {
+  return new ApiMutation((params: { code: string; player: string }) =>
+    post<void>(`/players/${params.player}/link`, null, {
+      params: { code: params.code },
+    }),
   )
 }

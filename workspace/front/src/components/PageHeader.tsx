@@ -8,6 +8,7 @@ type PageHeaderProps = {
 }
 
 export default function PageHeader(props: PageHeaderProps) {
+  const { back } = props
   const [loggedIn] = useIsLoggedIn()
 
   const onLogout = useSubmit(logout())
@@ -21,7 +22,7 @@ export default function PageHeader(props: PageHeaderProps) {
 
   return (
     <div css={pageHeaderCss}>
-      <ArrowLeft />
+      {back ? <ArrowLeft /> : null}
       <div css={css({ flex: 1 })}></div>
       {loggedIn ? (
         <div onClick={onLogout}>

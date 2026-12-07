@@ -1,6 +1,6 @@
 import { Button as ReshapedButton } from 'reshaped'
 
-import type { IconName } from '../icon/types'
+import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 import { buttonSize, feelingColor, roleVariant } from './constants'
 import type { ButtonSize } from './types'
 import {
@@ -9,7 +9,7 @@ import {
   getActionClickableProps,
   type Action,
 } from '../action/Action'
-import Icon from '../icon'
+import Icon from '@gommettesparty/toolbox/icon/index.js'
 
 type ButtonFeeling = 'danger' | 'normal' | 'minor'
 type ButtonRole = 'main' | 'side' | 'minor'

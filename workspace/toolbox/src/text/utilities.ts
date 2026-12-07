@@ -1,6 +1,7 @@
 import type { Property } from 'csstype'
 import { css } from '@emotion/react'
 import { createContext, useContext } from 'react'
+import { isNumber } from 'lodash'
 
 // Fonts
 type TextFont = 'normal'
@@ -9,7 +10,7 @@ const textFonts: Record<TextFont, string> = {
 }
 
 // Sizes
-type TextSizes = 'small' | 'medium' | 'large'
+type TextSizes = 'small' | 'medium' | 'large' | number
 const textSizes: Record<TextSizes, number> = {
   small: 12,
   medium: 16,
@@ -43,7 +44,7 @@ export function getTextInfosCss(infos: TextInfos) {
   const { font, size, weight, align } = infos
   return css({
     fontFamily: font ? textFonts[font] : undefined,
-    fontSize: size ? textSizes[size] : undefined,
+    fontSize: isNumber(size) ? size : size ? textSizes[size] : undefined,
     fontWeight: weight ? textWeights[weight] : undefined,
     textAlign: align ? textAlignments[align] : undefined,
   })

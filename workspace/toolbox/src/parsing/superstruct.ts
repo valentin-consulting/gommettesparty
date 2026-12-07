@@ -8,8 +8,10 @@ declare module './index.js' {
   }
 }
 
-registerParser((parser) => {
-  if (parser instanceof Struct) {
-    return (input) => mask(input, parser)
-  }
-})
+export function registerSuperstructParser() {
+  registerParser((parser) => {
+    if (parser instanceof Struct) {
+      return (input) => mask(input, parser)
+    }
+  })
+}

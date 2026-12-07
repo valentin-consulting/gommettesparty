@@ -1,7 +1,6 @@
+import NavigatorView from '@gommettesparty/toolbox/routing/components/NavigatorView.js'
+import { setupNavigator } from './navigator'
+
 export default function SetupNavigator() {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="Setup" component={Setup} />
-    </Stack.Navigator>
-  )
+  return <NavigatorView navigator={setupNavigator}></NavigatorView>
 }

@@ -1,7 +1,7 @@
 import { MenuItem as ReshapedMenuItem } from 'reshaped'
 
-import { iconsComponents } from '../icon/constants'
-import type { IconName } from '../icon/types'
+import { iconsComponents } from '@gommettesparty/toolbox/icon/constants.js'
+import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 import {
   getActionAnchorProps,
   getActionClickableProps,

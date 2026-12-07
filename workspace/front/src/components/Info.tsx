@@ -1,15 +1,16 @@
-import type { ComponentType, SVGProps } from 'react'
 import { spacing } from '../constants/spacing'
-import Text from './Text'
+import T from '@gommettesparty/toolbox/text/T.js'
+import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
+import Icon from '@gommettesparty/toolbox/icon/index.js'
 
 type InfoProps = {
-  icon: ComponentType<SVGProps<SVGSVGElement>>
+  icon: IconName
   text: string
   color?: string
 }
 
 export default function Info(props: InfoProps) {
-  const { icon: Icon, text, color } = props
+  const { icon, text, color } = props
   return (
     <div
       css={{
@@ -18,8 +19,8 @@ export default function Info(props: InfoProps) {
         gap: spacing.xs,
       }}
     >
-      <Icon width={20} color={color} />
-      <Text size="small">{text}</Text>
+      <Icon name={icon} color={color} />
+      <T size="small">{text}</T>
     </div>
   )
 }

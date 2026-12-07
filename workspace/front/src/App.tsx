@@ -1,12 +1,12 @@
 import { Fragment } from 'react'
 import Background from './components/Background'
-import BookingLogin from './navigator/SetupNavigator/BookingLogin'
+import RootNavigator from './navigator/RootNavigator'
 
 function App() {
   return (
     <Fragment>
       <Background />
-      <BookingLogin />
+      <RootNavigator />
     </Fragment>
   )
 }

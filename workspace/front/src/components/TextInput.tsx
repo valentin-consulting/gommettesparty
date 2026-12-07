@@ -1,6 +1,9 @@
 import { css } from '@emotion/react'
 import colors from '../constants/colors'
-import { getTextInfosCss, useTextContext } from '../utilities/text'
+import {
+  getTextInfosCss,
+  useTextContext,
+} from '@gommettesparty/toolbox/text/utilities.js'
 
 type TextInputProps = {
   value: string | null

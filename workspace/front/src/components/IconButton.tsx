@@ -1,14 +1,15 @@
 import { css } from '@emotion/react'
-import type { ComponentType, SVGProps } from 'react'
+import Icon from '@gommettesparty/toolbox/icon/index.js'
+import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 
 type IconButtonProps = {
-  icon: ComponentType<SVGProps<SVGSVGElement>>
+  icon: IconName
   color?: string
   onClick: () => void
 }
 
 export default function IconButton(props: IconButtonProps) {
-  const { icon: Icon, onClick, color } = props
+  const { icon, onClick, color } = props
   const containerCss = css({
     display: 'flex',
     alignItems: 'center',
@@ -20,7 +21,7 @@ export default function IconButton(props: IconButtonProps) {
   })
   return (
     <div css={containerCss} onClick={onClick}>
-      <Icon />
+      <Icon name={icon} color={color} />
     </div>
   )
 }
