@@ -2,18 +2,36 @@ import { customAlphabet } from 'nanoid'
 import {
   coerce,
   create,
-  enums,
   integer,
+  literal,
   min,
+  nullable,
   object,
+  optional,
   refine,
   string,
+  union,
 } from 'superstruct'
 import { v4 } from 'uuid'
 import Container from '../toolbox/container/Container.js'
 import { Environment } from '../toolbox/environment/Environement.js'
 import { Router } from 'express'
+import createAdapter from '@gommettesparty/toolbox/adapter/createAdapter.js'
+import { allColorsList } from '@gommettesparty/toolbox/theme/colors.js'
+import pickFromString from '@gommettesparty/toolbox/adaptation/pickFromString.js'
+import type { Game } from '@gommettesparty/console/models/Game.js'
+import type { Manager } from '@gommettesparty/console/models/Manager.js'
+import type { Player } from '@gommettesparty/console/models/Player.js'
+import type { Sticker } from '@gommettesparty/console/models/Sticker.js'
+import type { Subplayer } from '@gommettesparty/console/models/Subplayer.js'
 import Data from '../transversal/data/Data.js'
+import {
+  GameRow,
+  ManagerRow,
+  PlayerRow,
+  StickerRow,
+  SubplayerRow,
+} from '../transversal/data/SchemaType.js'
 
 type AuthDependencies = {
   Environment: Environment
@@ -33,7 +51,15 @@ const nameSchema = coerce(
   (value) => value.trim(),
 )
 
-const participationRoleSchema = enums(['Manager', 'Player', 'Subplayer'])
+const freeTextSchema = coerce(
+  nullable(string()),
+  union([string(), literal(null)]),
+  (value) => {
+    if (value === null) return null
+    const trimmed = value.trim()
+    return trimmed.length === 0 ? null : trimmed
+  },
+)
 
 const generatePlayerCode = customAlphabet(
   '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -65,7 +91,7 @@ export default async function manage(container: Container<AuthDependencies>) {
 
   router.get('/games', async (req, res) => {
     const games = await data.selectGames()
-    res.json(games.map((game) => presentGame(game, frontUrl)))
+    res.json(toGame.all(games, frontUrl))
   })
 
   router.post('/games', async (req, res) => {
@@ -74,75 +100,102 @@ export default async function manage(container: Container<AuthDependencies>) {
       id: v4(),
       label: payload.label,
       playerCode: generatePlayerCode(),
-      forbiddenPlaces: null,
+      placesToRummageThrough: null,
+      placesToAvoid: null,
     })
-    res.json(presentGame(game, frontUrl))
+    res.json(toGame.one(game, frontUrl))
   })
 
   router.get('/games/:game', async (req, res) => {
     const game = await data.selectGameById(req.params.game)
-    res.json(presentGame(game, frontUrl))
+    res.json(toGame.one(game, frontUrl))
   })
 
   router.patch('/games/:game', async (req, res) => {
-    const payload = create(req.body, object({ label: labelSchema }))
-    const game = await data.updateGame(req.params.game, {
-      label: payload.label,
-    })
-    res.json(presentGame(game, frontUrl))
-  })
-
-  router.get('/games/:game/participations', async (req, res) => {
-    await data.selectGameById(req.params.game)
-    const participations = await data.selectParticipationsByGame(
-      req.params.game,
-    )
-    res.json(participations)
-  })
-
-  router.post('/games/:game/participations', async (req, res) => {
     const payload = create(
       req.body,
-      object({ name: nameSchema, role: participationRoleSchema }),
+      object({
+        label: optional(labelSchema),
+        placesToRummageThrough: optional(freeTextSchema),
+        placesToAvoid: optional(freeTextSchema),
+      }),
     )
+    const game = await data.updateGame(req.params.game, payload)
+    res.json(toGame.one(game, frontUrl))
+  })
+
+  router.get('/games/:game/players', async (req, res) => {
     await data.selectGameById(req.params.game)
-    const participation = await data.createParticipation({
+    const players = await data.selectPlayersByGame(req.params.game)
+    res.json(toPlayer.all(players))
+  })
+
+  router.post('/games/:game/players', async (req, res) => {
+    const payload = create(req.body, object({ name: nameSchema }))
+    await data.selectGameById(req.params.game)
+    const player = await data.insertPlayer({
       id: v4(),
       game: req.params.game,
       user: null,
       name: payload.name,
-      role: payload.role,
+      color: pickFromString(payload.name, allColorsList),
+      initial: payload.name.charAt(0),
+      joinedAt: null,
+      hasSeenInstructions: false,
+      createdAt: new Date(),
     })
-    res.json(participation)
+    res.json(toPlayer.one(player))
   })
 
-  router.patch(
-    '/games/:game/participations/:participation',
-    async (req, res) => {
-      const payload = create(
-        req.body,
-        object({ role: participationRoleSchema }),
-      )
-      await data.selectGameById(req.params.game)
-      const participation = await data.updateParticipationRole(
-        req.params.game,
-        req.params.participation,
-        payload.role,
-      )
-      res.json(participation)
-    },
-  )
+  router.get('/games/:game/subplayers', async (req, res) => {
+    await data.selectGameById(req.params.game)
+    const subplayers = await data.selectSubplayersByGame(req.params.game)
+    res.json(toSubplayer.all(subplayers))
+  })
+
+  router.post('/games/:game/subplayers', async (req, res) => {
+    const payload = create(req.body, object({ name: nameSchema }))
+    await data.selectGameById(req.params.game)
+    const subplayer = await data.insertSubplayer({
+      id: v4(),
+      game: req.params.game,
+      name: payload.name,
+      joinedAt: null,
+      createdAt: new Date(),
+    })
+    res.json(toSubplayer.one(subplayer))
+  })
+
+  router.get('/games/:game/managers', async (req, res) => {
+    await data.selectGameById(req.params.game)
+    const managers = await data.selectManagersByGame(req.params.game)
+    res.json(toManager.all(managers))
+  })
+
+  router.post('/games/:game/managers', async (req, res) => {
+    const payload = create(req.body, object({ name: nameSchema }))
+    await data.selectGameById(req.params.game)
+    const manager = await data.insertManager({
+      id: v4(),
+      game: req.params.game,
+      user: null,
+      name: payload.name,
+      joinedAt: null,
+      createdAt: new Date(),
+    })
+    res.json(toManager.one(manager))
+  })
 
   router.get('/games/:game/stickers', async (req, res) => {
     await data.selectGameById(req.params.game)
     const stickers = await data.selectStickersByGame(req.params.game)
-    res.json(stickers)
+    res.json(toSticker.all(stickers))
   })
 
   router.post('/games/:game/stickers', async (req, res) => {
     const payload = create(
       req.body,
-      object({ count: countSchema, color: colorSchema }),
+      object({ count: countSchema, color: colorSchema, points: countSchema }),
     )
     await data.selectGameById(req.params.game)
     const stickers = await data.createStickers(
@@ -151,19 +204,78 @@ export default async function manage(container: Container<AuthDependencies>) {
         id: v4(),
         code: generateStickerCode(),
         color: payload.color,
+        points: payload.points,
       })),
     )
-    res.json(stickers)
+    res.json(toSticker.all(stickers))
   })
 }
 
-function presentGame(
-  game: { id: string; label: string; playerCode: string },
-  frontUrl: string,
-) {
-  return {
-    id: game.id,
-    label: game.label,
-    url: `${frontUrl}/jouer/${game.playerCode}`,
-  }
-}
+const toGame = createAdapter<GameRow, Game, string>((rows, frontUrl) => {
+  return rows.map((row) => {
+    const game: Game = {
+      id: row.id,
+      label: row.label,
+      url: `${frontUrl}/jouer/${row.playerCode}`,
+      placesToRummageThrough: row.placesToRummageThrough,
+      placesToAvoid: row.placesToAvoid,
+    }
+    return game
+  })
+})
+
+const toPlayer = createAdapter<PlayerRow, Player>((rows) => {
+  return rows.map((row) => {
+    const player: Player = {
+      id: row.id,
+      name: row.name,
+      hasSeenInstructions: row.hasSeenInstructions,
+      color: row.color,
+      initial: row.initial,
+      createdAt: row.createdAt,
+    }
+    return player
+  })
+})
+
+const toSubplayer = createAdapter<SubplayerRow, Subplayer>((rows) => {
+  return rows.map((row) => {
+    const subplayer: Subplayer = {
+      id: row.id,
+      name: row.name,
+      color: pickFromString(row.name, allColorsList),
+      initial: row.name.charAt(0),
+      createdAt: row.createdAt,
+    }
+    return subplayer
+  })
+})
+
+const toManager = createAdapter<ManagerRow, Manager>((rows) => {
+  return rows.map((row) => {
+    const manager: Manager = {
+      id: row.id,
+      name: row.name,
+      color: pickFromString(row.name, allColorsList),
+      initial: row.name.charAt(0),
+      createdAt: row.createdAt,
+    }
+    return manager
+  })
+})
+
+const toSticker = createAdapter<
+  Pick<StickerRow, 'id' | 'code' | 'color' | 'order' | 'points'>,
+  Sticker
+>((rows) => {
+  return rows.map((row) => {
+    const sticker: Sticker = {
+      id: row.id,
+      code: row.code,
+      color: row.color,
+      order: row.order,
+      points: row.points,
+    }
+    return sticker
+  })
+})

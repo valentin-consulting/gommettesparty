@@ -56,8 +56,8 @@ export default function GameStickers(props: GameStickersProps) {
       <Modal active={creating} onClose={() => setCreating(false)}>
         {creating ? (
           <StickerDraft
-            onCreate={async (count, color) => {
-              await create({ count, color })
+            onCreate={async (count, color, points) => {
+              await create({ count, color, points })
               reload((keys) => keys[0] === 'games' && keys[2] === 'stickers')
               setCreating(false)
             }}
@@ -70,11 +70,16 @@ export default function GameStickers(props: GameStickersProps) {
 
 function StickerRow(props: { sticker: Sticker }) {
   const { sticker } = props
-  return <ListItem label={sticker.code} help={sticker.color} />
+  return (
+    <ListItem
+      label={sticker.code}
+      help={`${sticker.color} · ${sticker.points} pts`}
+    />
+  )
 }
 
 function StickerDraft(props: {
-  onCreate: (count: number, color: string) => unknown
+  onCreate: (count: number, color: string, points: number) => unknown
 }) {
   const { onCreate } = props
   const countField = useField<TextFieldProps>({
@@ -83,6 +88,17 @@ function StickerDraft(props: {
     value: undefined,
     required: true,
     validator: validationFn('count', (value) => {
+      if (!/^[1-9]\d*$/.test(value)) {
+        throw new Error('Nombre entier positif')
+      }
+    }),
+  })
+  const pointsField = useField<TextFieldProps>({
+    id: 'points',
+    label: 'Points',
+    value: undefined,
+    required: true,
+    validator: validationFn('points', (value) => {
       if (!/^[1-9]\d*$/.test(value)) {
         throw new Error('Nombre entier positif')
       }
@@ -97,20 +113,24 @@ function StickerDraft(props: {
 
   const onSubmit = () => {
     let count: string
+    let points: string
     let color: string
     try {
       count = countField.validate()
+      points = pointsField.validate()
       color = colorField.validate()
     } catch {
       return
     }
-    return onCreate(Number(count), color)
+    return onCreate(Number(count), color, Number(points))
   }
 
   return (
     <WithSpace all={10}>
       <Form onSubmit={onSubmit}>
         <TextField {...countField.props} />
+        <Spacer scale={10} />
+        <TextField {...pointsField.props} />
         <Spacer scale={10} />
         <ColorField {...colorField.props} />
         <Spacer scale={10} />

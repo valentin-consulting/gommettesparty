@@ -8,6 +8,8 @@ import {
 import type { User } from '../models/User'
 import type { Player } from '../models/Player'
 import dispatcher, { httpRequestEnded } from './dispatcher'
+import type { Subplayer } from '../models/Subplayer'
+import type { Game } from '../models/Game'
 
 const apiUrl = getEnvironmentVariable('apiUrl')
 
@@ -51,8 +53,18 @@ class ApiResource<Output> {
 
 class ApiMutation<Params, Output> {
   readonly fn: (params: Params) => Promise<Output>
+  private successCallback: (() => void) | null = null
   constructor(fn: (params: Params) => Promise<Output>) {
     this.fn = fn
+  }
+  onSuccess(callback: () => void) {
+    this.successCallback = callback
+    return this
+  }
+  callSuccessCallback() {
+    if (this.successCallback) {
+      this.successCallback()
+    }
   }
 }
 
@@ -78,6 +90,7 @@ export function useSubmit<Params, Output>(
 ) {
   const mutation = useMutation({
     mutationFn: apiMutation.fn,
+    onSuccess: () => apiMutation.callSuccessCallback(),
   })
   return (params: Params) => mutation.mutateAsync(params)
 }
@@ -85,17 +98,19 @@ export function useSubmit<Params, Output>(
 // Routes
 
 export function getMe() {
-  return new ApiResource(['me'], () => get<User>('/me'))
+  return new ApiResource(['me'], () => get<User | null>('/me'))
 }
 
 export function login() {
   return new ApiMutation((email: string) =>
     post<{ id: string; email: string }>('/login', { email }),
-  )
+  ).onSuccess(() => reload((keys) => keys.includes('me')))
 }
 
 export function logout() {
-  return new ApiMutation(() => post<void>('/logout'))
+  return new ApiMutation(() => post<void>('/logout')).onSuccess(() =>
+    reload((keys) => keys.includes('me')),
+  )
 }
 
 export function verifyCode() {
@@ -104,16 +119,32 @@ export function verifyCode() {
   )
 }
 
-export function getPlayers(code: string) {
+export function getGame(code: string) {
+  return new ApiResource(['games', code], () =>
+    get<Game>('/games', { params: { code } }),
+  )
+}
+
+export function getPlayers(game: string, code: string) {
   return new ApiResource(['players', code], () =>
-    get<Array<Player>>('/players', { params: { code } }),
+    get<Array<Player>>(`/games/${game}/players`, { params: { code } }),
+  )
+}
+
+export function getSubplayers(game: string, code: string) {
+  return new ApiResource(['game', game, 'subplayers'], () =>
+    get<Array<Subplayer>>(`/games/${game}/subplayers`, { params: { code } }),
   )
 }
 
 export function linkPlayer() {
-  return new ApiMutation((params: { code: string; player: string }) =>
-    post<void>(`/players/${params.player}/link`, null, {
-      params: { code: params.code },
-    }),
-  )
+  return new ApiMutation(
+    (params: { game: string; code: string; player: string }) =>
+      post<void>(`/games/${params.game}/players/${params.player}/link`, null, {
+        params: { code: params.code },
+      }),
+  ).onSuccess(() => {
+    console.log('ON SUCCXESS')
+    reload((keys) => keys.includes('players'))
+  })
 }

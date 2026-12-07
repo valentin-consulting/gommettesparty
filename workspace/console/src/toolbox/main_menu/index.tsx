@@ -15,7 +15,7 @@ import { useLocationPathname } from '@gommettesparty/toolbox/routing/utilities/l
 import MenuItem from '../menu/MenuItem'
 import { useIsRouteActive } from '@gommettesparty/toolbox/routing/utilities/hooks.js'
 import { gamesRoute } from '../../navigators/RootNavigator/navigation'
-import { Asset } from '../asset/Asset'
+import { Asset } from '@gommettesparty/toolbox/asset/Asset.js'
 import logo from './logo GP.png'
 
 export function WithMainMenu(props: PropsWithChildren) {

@@ -38,15 +38,17 @@ export type TextInfos = {
   size?: TextSizes
   weight?: TextWeights
   align?: TextAlignments
+  color?: string
 }
 
 export function getTextInfosCss(infos: TextInfos) {
-  const { font, size, weight, align } = infos
+  const { font, size, weight, align, color } = infos
   return css({
     fontFamily: font ? textFonts[font] : undefined,
     fontSize: isNumber(size) ? size : size ? textSizes[size] : undefined,
     fontWeight: weight ? textWeights[weight] : undefined,
     textAlign: align ? textAlignments[align] : undefined,
+    color: color ? color : undefined,
   })
 }
 

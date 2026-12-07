@@ -7,7 +7,7 @@ import { useTheme } from '../theme/hooks'
 import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 import T from '@gommettesparty/toolbox/text/T.js'
 import Link from '../action/Link'
-import { Asset } from '../asset/Asset'
+import { Asset } from '@gommettesparty/toolbox/asset/Asset.js'
 import Icon from '@gommettesparty/toolbox/icon/index.js'
 import type { Action } from '../action/Action'
 
@@ -30,10 +30,11 @@ type ListItemProps = {
   action?: Action
   icon?: IconName
   image?: string
+  left?: ReactNode
 }
 
 export default function ListItem(props: ListItemProps) {
-  const { label, help, action, icon, image } = props
+  const { label, help, action, icon, image, left } = props
   const content = (
     <>
       <T>{label}</T>
@@ -45,6 +46,8 @@ export default function ListItem(props: ListItemProps) {
     leading = <ListItemImage src={image} />
   } else if (icon) {
     leading = <ListItemIcon name={icon} />
+  } else if (left) {
+    leading = left
   }
   return (
     <Link action={action}>

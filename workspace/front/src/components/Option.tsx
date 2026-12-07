@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 
 type OptionProps = {
   title: string
-  description: string
+  description?: string
   selected: boolean
   onSelect: () => void
   left?: ReactNode
@@ -33,7 +33,7 @@ export default function Option(props: OptionProps) {
       {left ? <div>{left}</div> : null}
       <div css={textsCss}>
         <T>{title}</T>
-        <T size="small">{description}</T>
+        {description ? <T size="small">{description}</T> : null}
       </div>
     </div>
   )

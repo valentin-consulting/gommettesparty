@@ -131,16 +131,16 @@ export type AnyFieldRef<V> = {
   focus: () => void
 }
 
-type FieldImperativeHandleInput = {
+type FieldImperativeHandleInput<E extends HTMLElement> = {
   validity: Validity
   setDirty: () => void
-  inputRef: RefObject<HTMLInputElement | null>
+  inputRef: RefObject<E | null>
 }
 
-export function useFieldImperativeHandle<V>(
-  props: AnyFieldProps<V>,
-  config: FieldImperativeHandleInput,
-) {
+export function useFieldImperativeHandle<
+  V,
+  E extends HTMLElement = HTMLInputElement,
+>(props: AnyFieldProps<V>, config: FieldImperativeHandleInput<E>) {
   const { value } = props
   const { validity, setDirty, inputRef } = config
   return useImperativeHandle(

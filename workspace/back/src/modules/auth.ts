@@ -1,33 +1,33 @@
 import { Router } from 'express'
 import Container from '../toolbox/container/Container.js'
-import { Environment } from '../toolbox/environment/Environement.js'
 import { create, object, string } from 'superstruct'
 import { v4 } from 'uuid'
 import { customAlphabet } from 'nanoid'
 import { emailSchema } from '../toolbox/schema/email.js'
-import { Request } from 'express'
 import Data from '../transversal/data/Data.js'
+import { AuthService } from '../transversal/auth/getAuthContainer.js'
+import createAdapter from '@gommettesparty/toolbox/adapter/createAdapter.js'
+import { UserRow } from '../transversal/data/SchemaType.js'
+import type { User } from '@gommettesparty/front/models/User.js'
 
 type AuthDependencies = {
-  Environment: Environment
   Data: Data
   PlayApi: Router
+  AuthService: AuthService
 }
 
 export default async function auth(container: Container<AuthDependencies>) {
   const api = await container.get('PlayApi')
   const data = await container.get('Data')
-  const environment = await container.get('Environment')
-  const secure = !environment.findBoolean('USE_UNSECURE_AUTH_COOKIES')
+  const auth = await container.get('AuthService')
 
   api.get('/me', async (req, res) => {
-    const login = await searchUserAndSession(data, req)
-
-    if (!login) {
+    const user = await auth.searchUser(req)
+    if (!user) {
       res.status(204).end()
       return
     }
-    res.json(login.user)
+    res.json(toUser.one(user))
   })
 
   api.post('/login', async (req, res) => {
@@ -42,28 +42,9 @@ export default async function auth(container: Container<AuthDependencies>) {
     await data.deleteLoginSessionByEmail(email)
 
     const code = await createUniqueLoginCode(data)
-    console.log(code)
     const id = v4()
     await data.createLoginSession({ id, email, code })
     res.json({ id, email })
-  })
-
-  api.post('/logout', async (req, res) => {
-    const login = await findUserAndSession(data, req)
-    await data.deleteUserSessionById(login.session.id)
-
-    res.cookie('gommettesparty-session', '', {
-      httpOnly: true,
-      secure,
-      sameSite: 'lax',
-    })
-    res.cookie('gommettesparty-loggedin', '', {
-      httpOnly: false,
-      secure,
-      sameSite: 'lax',
-    })
-
-    res.status(204).end()
   })
 
   api.post('/verify-code', async (req, res) => {
@@ -88,24 +69,18 @@ export default async function auth(container: Container<AuthDependencies>) {
           email: session.email,
           createdAt: new Date(),
           name: null,
+          color: '#4D8AF3',
+          initial: session.email.charAt(0),
         })
 
-    const userSessionId = v4()
-    await data.createUserSession({
-      id: userSessionId,
-      user: user.id,
-    })
+    await auth.loginUser(user.id, res)
+    res.status(204).end()
+  })
 
-    res.cookie('gommettesparty-session', userSessionId, {
-      httpOnly: true,
-      secure,
-      sameSite: 'lax',
-    })
-    res.cookie('gommettesparty-loggedin', '1', {
-      httpOnly: false,
-      secure,
-      sameSite: 'lax',
-    })
+  api.post('/logout', async (req, res) => {
+    const login = await auth.findUserAndSession(req)
+    await data.deleteUserSessionById(login.session.id)
+    await auth.logoutUser(res)
     res.status(204).end()
   })
 }
@@ -121,16 +96,15 @@ async function createUniqueLoginCode(data: Data) {
   throw new Error('Could not generate a unique login code')
 }
 
-export async function searchUserAndSession(data: Data, req: Request) {
-  const sessionId = req.cookies['gommettesparty-session']
-  if (!sessionId) return null
-  const session = await data.selectUserSessionById(sessionId)
-  const user = await data.selectUserById(session.user)
-  return { session, user }
-}
-
-export async function findUserAndSession(data: Data, req: Request) {
-  const search = await searchUserAndSession(data, req)
-  if (!search) throw new Error('User not found')
-  return search
-}
+const toUser = createAdapter<UserRow, User>((rows) => {
+  return rows.map((row) => {
+    const user: User = {
+      id: row.id,
+      email: row.email,
+      name: row.name,
+      color: row.color,
+      initial: row.initial,
+    }
+    return user
+  })
+})

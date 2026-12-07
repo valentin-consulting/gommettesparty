@@ -1,5 +1,5 @@
 import Cookies from 'js-cookie'
-import { atom, getDefaultStore, useAtom } from 'jotai'
+import { atom, getDefaultStore } from 'jotai'
 import { getMe, reload, useData } from './api'
 import dispatcher, { httpRequestEnded } from './dispatcher'
 
@@ -18,10 +18,6 @@ store.sub(loggedinAtom, () => {
 
 function isLoggedIn() {
   return !!Cookies.get('gommettesparty-loggedin')
-}
-
-export function useIsLoggedIn() {
-  return useAtom(loggedinAtom)
 }
 
 export function useMe() {

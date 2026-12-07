@@ -7,11 +7,10 @@ import {
 
 import { getEnvironmentVariable } from '../environment'
 import type { Game } from '../../models/Game'
-import type {
-  Participation,
-  ParticipationRole,
-} from '../../models/Participation'
 import type { Sticker } from '../../models/Sticker'
+import type { Player } from '../../models/Player'
+import type { Subplayer } from '../../models/Subplayer'
+import type { Manager } from '../../models/Manager'
 
 const apiUrl = getEnvironmentVariable('apiUrl')
 
@@ -108,20 +107,48 @@ export function getGame(id: string) {
 }
 
 export function updateGame(id: string) {
-  return new ApiMutation((params: { label: string }) =>
-    patch<Game>(`/games/${id}`, params),
+  return new ApiMutation(
+    (params: {
+      label?: string
+      placesToRummageThrough?: string | null
+      placesToAvoid?: string | null
+    }) => patch<Game>(`/games/${id}`, params),
   )
 }
 
-export function getParticipations(gameId: string) {
-  return new ApiResource(['games', gameId, 'participations'], () =>
-    get<Array<Participation>>(`/games/${gameId}/participations`),
+export function getPlayers(gameId: string) {
+  return new ApiResource(['games', gameId, 'players'], () =>
+    get<Array<Player>>(`/games/${gameId}/players`),
   )
 }
 
-export function createParticipation(gameId: string) {
-  return new ApiMutation((params: { name: string; role: ParticipationRole }) =>
-    post<Participation>(`/games/${gameId}/participations`, params),
+export function createPlayer(gameId: string) {
+  return new ApiMutation((params: { name: string }) =>
+    post<Player>(`/games/${gameId}/players`, params),
+  )
+}
+
+export function getSubplayers(gameId: string) {
+  return new ApiResource(['games', gameId, 'subplayers'], () =>
+    get<Array<Subplayer>>(`/games/${gameId}/subplayers`),
+  )
+}
+
+export function createSubplayer(gameId: string) {
+  return new ApiMutation((params: { name: string }) =>
+    post<Subplayer>(`/games/${gameId}/subplayers`, params),
+  )
+}
+
+export function getManagers(gameId: string) {
+  return new ApiResource(['games', gameId, 'managers'], () =>
+    get<Array<Manager>>(`/games/${gameId}/managers`),
+  )
+}
+
+export function createManager(gameId: string) {
+  return new ApiMutation((params: { name: string }) =>
+    post<Manager>(`/games/${gameId}/managers`, params),
   )
 }
 
@@ -132,32 +159,8 @@ export function getStickers(gameId: string) {
 }
 
 export function createStickers(gameId: string) {
-  return new ApiMutation((params: { count: number; color: string }) =>
-    post<Array<Sticker>>(`/games/${gameId}/stickers`, params),
+  return new ApiMutation(
+    (params: { count: number; color: string; points: number }) =>
+      post<Array<Sticker>>(`/games/${gameId}/stickers`, params),
   )
 }
-
-export function updateParticipation(gameId: string, participationId: string) {
-  return new ApiMutation((params: { role: ParticipationRole }) =>
-    patch<Participation>(
-      `/games/${gameId}/participations/${participationId}`,
-      params,
-    ),
-  )
-}
-
-// export function login() {
-//   return new ApiMutation((email: string) =>
-//     post<{ id: string; email: string }>('/login', { email }),
-//   )
-// }
-
-// export function logout() {
-//   return new ApiMutation(() => post<void>('/logout'))
-// }
-
-// export function verifyCode() {
-//   return new ApiMutation((params: { sessionId: string; code: string }) =>
-//     post<void>('/verify-code', params),
-//   )
-// }

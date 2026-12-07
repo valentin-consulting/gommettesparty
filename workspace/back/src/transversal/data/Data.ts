@@ -1,10 +1,15 @@
-import { and, asc, desc, eq, max } from 'drizzle-orm'
+import { asc, count, desc, eq, max, sql } from 'drizzle-orm'
 import oneOrFail from '../../toolbox/drizzle/oneOrFail.js'
 import oneOrNull from '../../toolbox/drizzle/oneOrNull.js'
 import type { Database } from './getDataContainer.js'
-import { ParticipationRow, SchemaType, UserRow } from './SchemaType.js'
-
-type ParticipationRole = 'Manager' | 'Player' | 'Subplayer'
+import {
+  LoginRow,
+  ManagerRow,
+  PlayerRow,
+  SchemaType,
+  SubplayerRow,
+  UserRow,
+} from './SchemaType.js'
 
 export default class Data {
   private db: Database
@@ -81,8 +86,12 @@ export default class Data {
       .then(oneOrFail)
   }
 
-  createUserSession(values: { id: string; user: string }) {
-    return this.db.insert(this.schema.UserSession).values(values)
+  async insertLogin(row: LoginRow) {
+    return await this.db
+      .insert(this.schema.UserSession)
+      .values(row)
+      .returning()
+      .then(oneOrFail)
   }
 
   deleteUserSessionById(id: string) {
@@ -90,22 +99,6 @@ export default class Data {
       .delete(this.schema.UserSession)
       .where(eq(this.schema.UserSession.id, id))
   }
-
-  // async selectParticipationByGameAndRole(
-  //   game: string,
-  //   role: ParticipationRole,
-  // ) {
-  //   return await this.db
-  //     .select()
-  //     .from(this.schema.Participation)
-  //     .where(
-  //       and(
-  //         eq(this.schema.Participation.game, game),
-  //         eq(this.schema.Participation.role, ParticipationRole),
-  //       ),
-  //     )
-  //     .then(oneOrFail)
-  // }
 
   async selectGameByCode(code: string) {
     return await this.db
@@ -134,7 +127,8 @@ export default class Data {
     id: string
     label: string
     playerCode: string
-    forbiddenPlaces: string | null
+    placesToRummageThrough: string | null
+    placesToAvoid: string | null
   }) {
     return this.db
       .insert(this.schema.Game)
@@ -143,7 +137,14 @@ export default class Data {
       .then(oneOrFail)
   }
 
-  updateGame(id: string, values: { label: string }) {
+  updateGame(
+    id: string,
+    values: {
+      label?: string
+      placesToRummageThrough?: string | null
+      placesToAvoid?: string | null
+    },
+  ) {
     return this.db
       .update(this.schema.Game)
       .set(values)
@@ -152,64 +153,102 @@ export default class Data {
       .then(oneOrFail)
   }
 
-  selectParticipationById(id: string) {
+  selectPlayerById(id: string) {
     return this.db
       .select()
-      .from(this.schema.Participation)
-      .where(eq(this.schema.Participation.id, id))
+      .from(this.schema.Player)
+      .where(eq(this.schema.Player.id, id))
       .then(oneOrFail)
   }
 
-  selectParticipationsByGame(game: string) {
+  selectPlayersByGame(game: string) {
     return this.db
       .select()
-      .from(this.schema.Participation)
-      .where(eq(this.schema.Participation.game, game))
-      .orderBy(asc(this.schema.Participation.createdAt))
+      .from(this.schema.Player)
+      .where(eq(this.schema.Player.game, game))
+      .orderBy(asc(this.schema.Player.createdAt))
   }
 
-  createParticipation(values: {
-    id: string
-    game: string
-    user: string | null
-    name: string
-    role: ParticipationRole
-  }) {
+  insertPlayer(row: PlayerRow) {
     return this.db
-      .insert(this.schema.Participation)
-      .values(values)
-      .returning({
-        id: this.schema.Participation.id,
-        role: this.schema.Participation.role,
-        name: this.schema.Participation.name,
-      })
-      .then(oneOrFail)
-  }
-
-  updateParticipation(id: string, updates: Partial<ParticipationRow>) {
-    return this.db
-      .update(this.schema.Participation)
-      .set(updates)
-      .where(eq(this.schema.Participation.id, id))
+      .insert(this.schema.Player)
+      .values(row)
       .returning()
       .then(oneOrFail)
   }
 
-  updateParticipationRole(game: string, id: string, role: ParticipationRole) {
+  updatePlayer(id: string, updates: Partial<PlayerRow>) {
     return this.db
-      .update(this.schema.Participation)
-      .set({ role })
-      .where(
-        and(
-          eq(this.schema.Participation.id, id),
-          eq(this.schema.Participation.game, game),
-        ),
-      )
-      .returning({
-        id: this.schema.Participation.id,
-        role: this.schema.Participation.role,
-        name: this.schema.Participation.name,
-      })
+      .update(this.schema.Player)
+      .set(updates)
+      .where(eq(this.schema.Player.id, id))
+      .returning()
+      .then(oneOrFail)
+  }
+
+  selectSubplayerById(id: string) {
+    return this.db
+      .select()
+      .from(this.schema.Subplayer)
+      .where(eq(this.schema.Subplayer.id, id))
+      .then(oneOrFail)
+  }
+
+  selectSubplayersByGame(game: string) {
+    return this.db
+      .select()
+      .from(this.schema.Subplayer)
+      .where(eq(this.schema.Subplayer.game, game))
+      .orderBy(asc(this.schema.Subplayer.createdAt))
+  }
+
+  insertSubplayer(row: SubplayerRow) {
+    return this.db
+      .insert(this.schema.Subplayer)
+      .values(row)
+      .returning()
+      .then(oneOrFail)
+  }
+
+  updateSubplayer(id: string, updates: Partial<SubplayerRow>) {
+    return this.db
+      .update(this.schema.Subplayer)
+      .set(updates)
+      .where(eq(this.schema.Subplayer.id, id))
+      .returning()
+      .then(oneOrFail)
+  }
+
+  selectManagerById(id: string) {
+    return this.db
+      .select()
+      .from(this.schema.Manager)
+      .where(eq(this.schema.Manager.id, id))
+      .then(oneOrFail)
+  }
+
+  selectManagersByGame(game: string) {
+    return this.db
+      .select()
+      .from(this.schema.Manager)
+      .where(eq(this.schema.Manager.game, game))
+      .orderBy(asc(this.schema.Manager.createdAt))
+  }
+
+  insertManager(row: ManagerRow) {
+    return this.db
+      .insert(this.schema.Manager)
+      .values(row)
+      .returning()
+      .then(oneOrFail)
+  }
+
+  updateManager(id: string, updates: Partial<ManagerRow>) {
+    return this.db
+      .update(this.schema.Manager)
+      .set(updates)
+      .where(eq(this.schema.Manager.id, id))
+      .returning()
       .then(oneOrFail)
   }
 
@@ -220,15 +259,33 @@ export default class Data {
         code: this.schema.Sticker.code,
         color: this.schema.Sticker.color,
         order: this.schema.Sticker.order,
+        points: this.schema.Sticker.points,
       })
       .from(this.schema.Sticker)
       .where(eq(this.schema.Sticker.game, game))
       .orderBy(asc(this.schema.Sticker.order))
   }
 
+  selectStickerTotals(game: string) {
+    return this.db
+      .select({
+        nbOfStickers: count(),
+        nbOfPoints: sql<number>`coalesce(sum(${this.schema.Sticker.points}), 0)::int`,
+      })
+      .from(this.schema.Sticker)
+      .where(eq(this.schema.Sticker.game, game))
+      .then((rows) => {
+        const row = oneOrFail(rows)
+        return {
+          nbOfStickers: Number(row.nbOfStickers),
+          nbOfPoints: Number(row.nbOfPoints),
+        }
+      })
+  }
+
   createStickers(
     game: string,
-    stickers: { id: string; code: string; color: string }[],
+    stickers: { id: string; code: string; color: string; points: number }[],
   ) {
     return this.db.transaction(async (tx) => {
       const [row] = await tx
@@ -245,9 +302,11 @@ export default class Data {
             code: sticker.code,
             color: sticker.color,
             order: start + index,
+            points: sticker.points,
             location: null,
             discoveredAt: null,
-            discoveredBy: null,
+            discoveredByPlayer: null,
+            discoveredBySubplayer: null,
           })),
         )
         .returning({
@@ -255,6 +314,7 @@ export default class Data {
           code: this.schema.Sticker.code,
           color: this.schema.Sticker.color,
           order: this.schema.Sticker.order,
+          points: this.schema.Sticker.points,
         })
     })
   }

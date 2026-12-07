@@ -1,0 +1,2 @@
+ALTER TABLE "participation" ADD COLUMN "referent" uuid;--> statement-breakpoint
+ALTER TABLE "participation" ADD CONSTRAINT "participation_referent_participation_id_fk" FOREIGN KEY ("referent") REFERENCES "public"."participation"("id") ON DELETE no action ON UPDATE no action;

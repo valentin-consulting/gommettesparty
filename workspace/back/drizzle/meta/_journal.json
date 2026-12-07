@@ -64,6 +64,62 @@
       "when": 1796564275642,
       "tag": "0008_burly_devos",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796641110651,
+      "tag": "0009_rainy_power_pack",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796643192172,
+      "tag": "0010_slimy_captain_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796651958539,
+      "tag": "0011_sour_sabretooth",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796652368279,
+      "tag": "0012_optimal_romulus",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796654218251,
+      "tag": "0013_melted_randall",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796654815248,
+      "tag": "0014_fixed_titanium_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796656732804,
+      "tag": "0015_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796656920641,
+      "tag": "0016_initial",
+      "breakpoints": true
     }
   ]
 }

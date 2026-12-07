@@ -1,0 +1,1 @@
+ALTER TABLE "participation" ADD COLUMN "jointed_at" timestamp with time zone;

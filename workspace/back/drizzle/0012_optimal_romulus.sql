@@ -1,0 +1,1 @@
+ALTER TABLE "player" ADD COLUMN "has_seen_instructions" boolean DEFAULT false NOT NULL;

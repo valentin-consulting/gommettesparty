@@ -7,6 +7,7 @@ import manage from './modules/manage.js'
 import getDataContainer from './transversal/data/getDataContainer.js'
 import getServerContainer from './transversal/server/getServerContainer.js'
 import play from './modules/play.js'
+import getAuthContainer from './transversal/auth/getAuthContainer.js'
 
 const container = new Container()
   .register('Environment', async () => {
@@ -16,6 +17,7 @@ const container = new Container()
   })
   .add(getDataContainer())
   .add(getServerContainer())
+  .add(getAuthContainer())
 
 await auth(container)
 await manage(container)

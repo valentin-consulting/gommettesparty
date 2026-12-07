@@ -3,4 +3,5 @@ export type Sticker = {
   code: string
   color: string
   order: number
+  points: number
 }

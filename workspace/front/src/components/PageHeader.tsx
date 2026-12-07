@@ -1,7 +1,8 @@
 import { css } from '@emotion/react'
-import { ArrowLeft, LogIn, User } from 'iconoir-react'
-import { useIsLoggedIn } from '../services/auth'
+import { ArrowLeft, LogIn } from 'iconoir-react'
+import { useMe } from '../services/auth'
 import { logout, useSubmit } from '../services/api'
+import LetterAvatar from '@gommettesparty/toolbox/avatar/LetterAvatar.js'
 
 type PageHeaderProps = {
   back: boolean
@@ -9,7 +10,7 @@ type PageHeaderProps = {
 
 export default function PageHeader(props: PageHeaderProps) {
   const { back } = props
-  const [loggedIn] = useIsLoggedIn()
+  const me = useMe()
 
   const onLogout = useSubmit(logout())
 
@@ -24,9 +25,9 @@ export default function PageHeader(props: PageHeaderProps) {
     <div css={pageHeaderCss}>
       {back ? <ArrowLeft /> : null}
       <div css={css({ flex: 1 })}></div>
-      {loggedIn ? (
+      {me ? (
         <div onClick={onLogout}>
-          <User />
+          <LetterAvatar letter={me.initial} color={me.color} size={40} />
         </div>
       ) : (
         <LogIn />
