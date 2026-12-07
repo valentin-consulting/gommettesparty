@@ -6,7 +6,7 @@ import {
   getActionAnchorProps,
   getActionClickableProps,
 } from '../action/Action'
-import T from '../text/T'
+import T from '@gommettesparty/toolbox/text/T.js'
 
 type CardProps = PropsWithChildren<{
   title?: string

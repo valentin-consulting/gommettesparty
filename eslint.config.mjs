@@ -33,7 +33,10 @@ export default tseslint.config(
     },
   },
   {
-    files: ['workspace/front/vite.config.ts', 'workspace/console/vite.config.ts'],
+    files: [
+      'workspace/front/vite.config.ts',
+      'workspace/console/vite.config.ts',
+    ],
     languageOptions: {
       globals: globals.node,
     },

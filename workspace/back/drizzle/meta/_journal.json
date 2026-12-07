@@ -43,6 +43,27 @@
       "when": 1796536860594,
       "tag": "0005_tan_puff_adder",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796548012984,
+      "tag": "0006_boring_microchip",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796562091936,
+      "tag": "0007_awesome_vargas",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796564275642,
+      "tag": "0008_burly_devos",
+      "breakpoints": true
     }
   ]
 }

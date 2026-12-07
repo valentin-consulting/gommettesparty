@@ -1,6 +1,7 @@
 import { css } from '@emotion/react'
-import Text from './Text'
+
 import { spacing } from '../constants/spacing'
+import T from '@gommettesparty/toolbox/text/T.js'
 
 type TextButtonProps = {
   label: string
@@ -21,7 +22,7 @@ export default function TextButton(props: TextButtonProps) {
   })
   return (
     <div css={containerCss} onClick={action}>
-      <Text align="center">{label}</Text>
+      <T align="center">{label}</T>
     </div>
   )
 }

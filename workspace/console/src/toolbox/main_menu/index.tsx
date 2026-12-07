@@ -11,10 +11,12 @@ import Divider from '../divider/Divider'
 import { useTheme } from '../theme/hooks'
 import Spacer from '../space/Spacer'
 import { WithSpace } from '../space/WithSpace'
-import { useLocationPathname } from '../routing/location'
+import { useLocationPathname } from '@gommettesparty/toolbox/routing/utilities/location.js'
 import MenuItem from '../menu/MenuItem'
-import { useIsRouteActive } from '../routing/utilities'
+import { useIsRouteActive } from '@gommettesparty/toolbox/routing/utilities/hooks.js'
 import { gamesRoute } from '../../navigators/RootNavigator/navigation'
+import { Asset } from '../asset/Asset'
+import logo from './logo GP.png'
 
 export function WithMainMenu(props: PropsWithChildren) {
   const { children } = props
@@ -107,7 +109,9 @@ export function MainMenu() {
     <Await>
       <div css={containerCss}>
         <Spacer scale={8} />
-        <WithSpace horizontal={8}>{/* <Asset src={logo} /> */}</WithSpace>
+        <WithSpace horizontal={8}>
+          <Asset src={logo} />
+        </WithSpace>
         <Spacer scale={8} />
         <WithSpace horizontal={2}>
           <GeneralMenuItems />

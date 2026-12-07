@@ -1,6 +1,6 @@
 import { compile } from 'path-to-regexp'
 
-import { mergeParsers, parse, type Parser } from '../parsing/index.js'
+import { mergeParsers, parse, type Parser } from '../../parsing/index.js'
 import type {
   AnyPathParams,
   AnyQueryParams,
@@ -9,9 +9,9 @@ import type {
   NoQueryParams,
   PathParamsBase,
   QueryParamsBase,
-} from './types'
-import { doesPathMatchPattern, joinPaths } from './utilities'
-import type RouteNavigator from './Navigator.js'
+} from '../types'
+import { doesPathMatchPattern, joinPaths } from '../utilities/path'
+import type RouteNavigator from '../components/Navigator.js'
 
 export type GetLocationArgs<
   PathParams extends PathParamsBase,

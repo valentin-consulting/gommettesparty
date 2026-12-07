@@ -7,6 +7,11 @@ import {
 
 import { getEnvironmentVariable } from '../environment'
 import type { Game } from '../../models/Game'
+import type {
+  Participation,
+  ParticipationRole,
+} from '../../models/Participation'
+import type { Sticker } from '../../models/Sticker'
 
 const apiUrl = getEnvironmentVariable('apiUrl')
 
@@ -105,6 +110,39 @@ export function getGame(id: string) {
 export function updateGame(id: string) {
   return new ApiMutation((params: { label: string }) =>
     patch<Game>(`/games/${id}`, params),
+  )
+}
+
+export function getParticipations(gameId: string) {
+  return new ApiResource(['games', gameId, 'participations'], () =>
+    get<Array<Participation>>(`/games/${gameId}/participations`),
+  )
+}
+
+export function createParticipation(gameId: string) {
+  return new ApiMutation((params: { name: string; role: ParticipationRole }) =>
+    post<Participation>(`/games/${gameId}/participations`, params),
+  )
+}
+
+export function getStickers(gameId: string) {
+  return new ApiResource(['games', gameId, 'stickers'], () =>
+    get<Array<Sticker>>(`/games/${gameId}/stickers`),
+  )
+}
+
+export function createStickers(gameId: string) {
+  return new ApiMutation((params: { count: number; color: string }) =>
+    post<Array<Sticker>>(`/games/${gameId}/stickers`, params),
+  )
+}
+
+export function updateParticipation(gameId: string, participationId: string) {
+  return new ApiMutation((params: { role: ParticipationRole }) =>
+    patch<Participation>(
+      `/games/${gameId}/participations/${participationId}`,
+      params,
+    ),
   )
 }
 

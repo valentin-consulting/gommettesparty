@@ -1,8 +1,8 @@
 import { css } from '@emotion/react'
-import Text from './Text'
 import { spacing } from '../constants/spacing'
 import Spacer from './Spacer'
 import { Fragment } from 'react'
+import T from '@gommettesparty/toolbox/text/T.js'
 
 type PageIntroProps = {
   title: string
@@ -22,11 +22,11 @@ export default function PageIntro(props: PageIntroProps) {
       <Spacer />
       <div css={containerCss}>
         {title && (
-          <Text size="large" weight="bold">
+          <T size="large" weight="bold">
             {title}
-          </Text>
+          </T>
         )}
-        {description && <Text>{description}</Text>}
+        {description && <T>{description}</T>}
       </div>
     </Fragment>
   )

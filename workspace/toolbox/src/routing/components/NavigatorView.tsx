@@ -1,7 +1,7 @@
 import { type PropsWithChildren } from 'react'
 
-import { useLocationPathname } from './location'
-import type { PathParamsBase, QueryParamsBase } from './types'
+import { useLocationPathname } from '../utilities/location'
+import type { PathParamsBase, QueryParamsBase } from '../types'
 import type RouteNavigator from './Navigator'
 
 type NavigatorViewProps<

@@ -1,5 +1,5 @@
 import { isFunction } from 'lodash-es'
-import { navigate } from '../routing/location'
+import { navigate } from '@gommettesparty/toolbox/routing/utilities/location.js'
 
 export const SubmitAction = Symbol('SubmitAction')
 

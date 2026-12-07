@@ -1,5 +1,5 @@
-import { mergeParsers, type Parser } from '../parsing/index.js'
-import type Route from './Route.js'
+import { mergeParsers, type Parser } from '../../parsing/index'
+import type Route from './Route'
 import type {
   AnyPathParams,
   AnyQueryParams,
@@ -8,8 +8,8 @@ import type {
   NoQueryParams,
   PathParamsBase,
   QueryParamsBase,
-} from './types.js'
-import { doesPathStartsWithPattern, joinPaths } from './utilities.js'
+} from '../types'
+import { doesPathStartsWithPattern, joinPaths } from '../utilities/path'
 
 export default class RouteNavigator<
   PathParams extends PathParamsBase | NoPathParams = NoPathParams,

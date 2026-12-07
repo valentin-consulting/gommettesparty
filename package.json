@@ -4,7 +4,8 @@
   "workspaces": [
     "workspace/front",
     "workspace/console",
-    "workspace/back"
+    "workspace/back",
+    "workspace/toolbox"
   ],
   "scripts": {
     "front:dev": "yarn workspace @gommettesparty/front dev",

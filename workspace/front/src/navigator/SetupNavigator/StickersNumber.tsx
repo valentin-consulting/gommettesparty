@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import Card from '../components/Card'
-import Option from '../components/Option'
-import Page from '../components/Page'
-import PageHeader from '../components/PageHeader'
-import PageIntro from '../components/PageIntro'
-import PlusMinusCounter from '../components/PlusMinusCounter'
-import Spacer from '../components/Spacer'
-import WithSpace from '../components/WithSpace'
-import { spacing } from '../constants/spacing'
+import Page from '../../components/Page'
+import PageHeader from '../../components/PageHeader'
+import WithSpace from '../../components/WithSpace'
+import PageIntro from '../../components/PageIntro'
+import Spacer from '../../components/Spacer'
+import Card from '../../components/Card'
+import { spacing } from '../../constants/spacing'
+import Option from '../../components/Option'
+import PlusMinusCounter from '../../components/PlusMinusCounter'
 
 export default function StickersNumber() {
   const [value, setValue] = useState(25)
@@ -17,7 +17,7 @@ export default function StickersNumber() {
       <PageHeader back={true} />
       <WithSpace>
         <PageIntro
-          title="Combien de surprises voulez-vous cacher ?"
+          title="Combien de surprises voulez-vous cacher ?"
           description="Chaque gommette correspond à une attention délicate dissimulée chez les joueurs. Une chasse au trésor d'amour qu'ils déballeront jour après jour !"
         />
         <Spacer />

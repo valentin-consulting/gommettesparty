@@ -1,17 +1,17 @@
 import { InfoCircle } from 'iconoir-react'
 import { useState } from 'react'
-import Card from '../components/Card'
-import Info from '../components/Info'
-import Option from '../components/Option'
-import Page from '../components/Page'
-import PageHeader from '../components/PageHeader'
-import PageIntro from '../components/PageIntro'
-import Spacer from '../components/Spacer'
-import Text from '../components/Text'
-import TextInput from '../components/TextInput'
-import WithSpace from '../components/WithSpace'
-import colors from '../constants/colors'
-import { spacing } from '../constants/spacing'
+import Page from '../../components/Page'
+import PageHeader from '../../components/PageHeader'
+import WithSpace from '../../components/WithSpace'
+import PageIntro from '../../components/PageIntro'
+import Spacer from '../../components/Spacer'
+import Card from '../../components/Card'
+import { spacing } from '../../constants/spacing'
+import T from '@gommettesparty/toolbox/text/T.js'
+import TextInput from '../../components/TextInput'
+import Info from '../../components/Info'
+import colors from '../../constants/colors'
+import Option from '../../components/Option'
 
 type Occasion =
   'PreWedding' | 'Wedding' | 'Brithday' | 'NewHouseParty' | 'Other'
@@ -63,11 +63,11 @@ export default function OccasionPicker() {
         </Card>
         <Spacer />
         <Card>
-          <Text weight="bold">Qui sont les joueurs ?</Text>
+          <T weight="bold">Qui sont les joueurs ?</T>
           <Spacer size="xs" />
-          <Text size="small">
+          <T size="small">
             Entrez les prénom des joueurs qui chercheront les gommettes
-          </Text>
+          </T>
           <Spacer size="xs" />
           <TextInput value={players} onChange={setPlayers} />
           <Spacer size="xs" />

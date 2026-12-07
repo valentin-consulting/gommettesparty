@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
+    ".": "./src/index.ts",
     "./*": "./src/*"
   },
   "scripts": {
@@ -15,6 +16,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@gommettesparty/toolbox": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "axios": "^1.21.1",
     "iconoir-react": "^7.12.2",

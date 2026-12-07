@@ -3,7 +3,7 @@ import { Database, Schema } from '../index.js'
 import Container from '../toolbox/container/Container.js'
 import { Environment } from '../toolbox/environment/Environement.js'
 import { create, object, string } from 'superstruct'
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import oneOrNull from '../toolbox/drizzle/oneOrNull.js'
 import { v4 } from 'uuid'
 import oneOrFail from '../toolbox/drizzle/oneOrFail.js'
@@ -98,6 +98,7 @@ export default async function auth(container: Container<AuthDependencies>) {
       .select()
       .from(schema.User)
       .where(eq(schema.User.email, session.email))
+      .orderBy(asc(schema.User.createdAt))
       .limit(1)
       .then(oneOrNull)
 

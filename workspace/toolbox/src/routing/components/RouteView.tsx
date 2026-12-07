@@ -1,10 +1,10 @@
 import { Fragment, useId } from 'react'
 
-import { useLocationPathname } from './location'
-import type { PathParamsBase, QueryParamsBase } from './types'
+import { useLocationPathname } from '../utilities/location'
+import type { PathParamsBase, QueryParamsBase } from '../types'
 import type Route from './Route'
-import { routeViewConfig } from './RouteViewConfig'
-import { useRouteSwitch } from './RouteSwitchContext'
+import { routeViewConfig } from '../routeViewConfig'
+import { useRouteSwitch } from '../RouteSwitchContext'
 
 type RouteViewProps<
   PathParams extends PathParamsBase,

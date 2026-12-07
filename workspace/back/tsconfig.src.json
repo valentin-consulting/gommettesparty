@@ -14,13 +14,7 @@
     "composite": true,
     "declaration": true,
     "sourceMap": true,
-    "noUncheckedIndexedAccess": true,
-    "paths": {
-      "@gommettesparty/front/*.tsx": ["../front/dist-types/*.d.ts"],
-      "@gommettesparty/front/*.ts": ["../front/dist-types/*.d.ts"],
-      "@gommettesparty/front/*.js": ["../front/dist-types/*.d.ts"],
-      "@gommettesparty/front/*": ["../front/src/*"]
-    }
+    "noUncheckedIndexedAccess": true
   },
   "include": ["src"]
 }

@@ -1,6 +1,7 @@
 {
   "files": [],
   "references": [
+    { "path": "workspace/toolbox" },
     { "path": "workspace/front" },
     { "path": "workspace/console" },
     { "path": "workspace/back" }

@@ -1,8 +1,3 @@
-import { useLocationPathname } from './location'
-import type RouteNavigator from './Navigator'
-import type Route from './Route'
-import type { PathParamsBase } from './types'
-
 export function joinPaths(...parts: (string | null)[]): string {
   const segments = parts.flatMap((part) => {
     if (part === null) return []
@@ -34,6 +29,7 @@ export function matchPath(
 function parsePathOrPattern(pathOrPattern: string) {
   return pathOrPattern.split('/').filter((part) => part !== '')
 }
+
 export function doesPathMatchPattern(path: string, pattern: string) {
   const patternParts = parsePathOrPattern(pattern)
   const output: Record<string, string> = {}
@@ -69,18 +65,4 @@ export function doesPathStartsWithPattern(path: string, pattern: string) {
     }
   }
   return output
-}
-
-export function useIsRouteActive(route: Route | RouteNavigator) {
-  const pathname = useLocationPathname()
-  return route.matches(pathname)
-}
-
-export function usePathParams<PathParams extends PathParamsBase>(
-  route: Route<PathParams>,
-) {
-  const pathname = useLocationPathname()
-  if (!route.matches(pathname))
-    throw new Error(`Route ${route.path} does not match path ${pathname}`)
-  return route.getPathParams(pathname)
 }

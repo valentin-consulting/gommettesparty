@@ -4,7 +4,7 @@ import {
   TextContext,
   useTextContext,
   type TextInfos,
-} from '../utilities/text'
+} from './utilities'
 
 export default function TextStyle(props: PropsWithChildren<TextInfos>) {
   const { children, ...infos } = props

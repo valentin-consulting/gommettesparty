@@ -5,7 +5,7 @@ import { Reshaped } from 'reshaped'
 import 'reshaped/themes/slate/theme.css'
 import App from './App.tsx'
 import { SafeAreaProvider } from './toolbox/safe_area/index.tsx'
-import { enableInternalNavigationDetector } from './toolbox/routing/location.ts'
+import { enableInternalNavigationDetector } from '@gommettesparty/toolbox/routing/utilities/location.js'
 
 enableInternalNavigationDetector()
 
