@@ -6,15 +6,20 @@ import createAdapter from '@gommettesparty/toolbox/adapter/createAdapter.js'
 import {
   GameRow,
   PlayerRow,
+  StickerRow,
   SubplayerRow,
   UserRow,
 } from '../transversal/data/SchemaType.js'
 import type { Player } from '@gommettesparty/front/models/Player.js'
 import type { Game } from '@gommettesparty/front/models/Game.js'
+import type { Sticker } from '@gommettesparty/front/models/Sticker.js'
 
 import type { Subplayer } from '@gommettesparty/front/models/Subplayer.js'
+import type { JoiningCode } from '@gommettesparty/front/models/JoiningCode.js'
 import { v4 } from 'uuid'
 import { AuthService } from '../transversal/auth/getAuthContainer.js'
+import type { Request } from 'express'
+import sumBy from 'lodash/sumBy.js'
 
 export default async function play(
   container: Container<{
@@ -27,30 +32,18 @@ export default async function play(
   const data = await container.get('Data')
   const auth = await container.get('AuthService')
 
-  api.get('/games', async (req, res) => {
-    const { code } = create(req.query, object({ code: string() }))
-    const game = await data.selectGameByCode(code)
-    const totals = await data.selectStickerTotals(game.id)
-    res.json(toGame.one(game, totals))
-  })
-
-  api.get('/games/:game/players', async (req, res) => {
+  api.get('/joining-codes/:code', async (req, res) => {
     const user = await auth.searchUser(req)
-    const { game: gameId } = create(req.params, object({ game: string() }))
-    const { code } = create(req.query, object({ code: string() }))
+    const { code } = create(req.params, object({ code: string() }))
     const game = await data.selectGameByCode(code)
-    if (game.id !== gameId) throw new Error('Game not found')
     const players = await data.selectPlayersByGame(game.id)
-    res.json(toPlayer.all(players, user ? user.id : null))
-  })
-
-  api.get('/games/:game/subplayers', async (req, res) => {
-    const { game: gameId } = create(req.params, object({ game: string() }))
-    const { code } = create(req.query, object({ code: string() }))
-    const game = await data.selectGameByCode(code)
-    if (game.id !== gameId) throw new Error('Game not found')
     const subplayers = await data.selectSubplayersByGame(game.id)
-    res.json(toSubplayer.all(subplayers))
+    const joiningCode: JoiningCode = {
+      game: await toGame.one(game),
+      players: toPlayer.all(players, user ? user.id : null),
+      subplayers: toSubplayer.all(subplayers),
+    }
+    res.json(joiningCode)
   })
 
   api.post('/games/:game/players/:player/link', async (req, res) => {
@@ -104,6 +97,57 @@ export default async function play(
     await data.updateSubplayer(subplayerId, { joinedAt: new Date() })
     res.send()
   })
+
+  api.post('/games/:game/players/mine/instructions_read', async (req, res) => {
+    const { user } = await auth.findUserAndSession(req)
+    const { game: gameId } = create(req.params, object({ game: string() }))
+    const { code } = create(req.query, object({ code: string() }))
+    const game = await data.selectGameByCode(code)
+    if (game.id !== gameId) throw new Error('Game not found')
+    const player = await data.selectPlayerByGameAndUser(game.id, user.id)
+    await data.updatePlayer(player.id, { hasSeenInstructions: true })
+    res.send()
+  })
+
+  api.get('/games/:game', async (req, res) => {
+    const { game } = await findGameAndPlayer(req)
+    res.json(toGame.one(game))
+  })
+
+  api.get('/games/:game/stickers', async (req, res) => {
+    const { game } = await findGameAndPlayer(req)
+    const stickers = await data.selectStickersByGame(game.id)
+    res.json(toSticker.all(stickers))
+  })
+
+  async function findGameAndPlayer(req: Request) {
+    const { game: gameId } = create(req.params, object({ game: string() }))
+    const game = await data.selectGameById(gameId)
+    const user = await auth.findUser(req)
+    const players = await data.selectPlayersByGame(gameId)
+    const player = players.find((p) => p.user === user.id)
+    if (!player) throw new Error('Player not found')
+    return { game, player }
+  }
+
+  const toGame = createAdapter<GameRow, Game>((ps) => {
+    return Promise.all(
+      ps.map(async (p) => {
+        const stickers = await data.selectStickersByGame(p.id)
+        const nbOfStickers = stickers.length
+        const nbOfPoints = sumBy(stickers, (s) => s.points)
+        const game: Game = {
+          id: p.id,
+          label: p.label,
+          nbOfStickers: nbOfStickers,
+          nbOfPoints: nbOfPoints,
+          placesToRummageThrough: p.placesToRummageThrough,
+          placesToAvoid: p.placesToAvoid,
+        }
+        return game
+      }),
+    )
+  })
 }
 
 const toPlayer = createAdapter<PlayerRow, Player, string | null>(
@@ -135,20 +179,27 @@ const toSubplayer = createAdapter<SubplayerRow, Subplayer>((ps) => {
   })
 })
 
-const toGame = createAdapter<
-  GameRow,
-  Game,
-  { nbOfStickers: number; nbOfPoints: number }
->((ps, totals) => {
-  return ps.map((p) => {
-    const game: Game = {
-      id: p.id,
-      label: p.label,
-      nbOfStickers: totals.nbOfStickers,
-      nbOfPoints: totals.nbOfPoints,
-      placesToRummageThrough: p.placesToRummageThrough,
-      placesToAvoid: p.placesToAvoid,
+const toSticker = createAdapter<
+  Pick<StickerRow, 'id' | 'code' | 'color' | 'location' | 'discoveredAt'>,
+  Sticker
+>((rows) => {
+  return rows.map((row) => {
+    if (row.discoveredAt) {
+      const sticker: Sticker = {
+        id: row.id,
+        discovered: true,
+        code: row.code,
+        color: row.color,
+        location: row.location,
+        discoveredAt: row.discoveredAt.toISOString(),
+      }
+      return sticker
     }
-    return game
+    const sticker: Sticker = {
+      id: row.id,
+      discovered: false,
+      color: row.color,
+    }
+    return sticker
   })
 })

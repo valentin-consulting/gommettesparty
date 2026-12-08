@@ -3,10 +3,9 @@ import { MenuItem as ReshapedMenuItem } from 'reshaped'
 import { iconsComponents } from '@gommettesparty/toolbox/icon/constants.js'
 import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 import {
-  getActionAnchorProps,
-  getActionClickableProps,
+  ActionClass,
   type Action,
-} from '../action/Action'
+} from '@gommettesparty/toolbox/action/Action.js'
 
 type MenuItemProps = {
   label: string
@@ -16,13 +15,13 @@ type MenuItemProps = {
 }
 
 export default function MenuItem(props: MenuItemProps) {
-  const { label, icon, action, selected = false } = props
-  const hrefProps = getActionAnchorProps(action)
-  const onClickProps = getActionClickableProps(action)
+  const { label, icon, selected = false } = props
+  const action = ActionClass.create(props.action)
+  const actionRender = action.getTagAndProps()
   return (
     <ReshapedMenuItem
-      {...hrefProps}
-      {...onClickProps}
+      as={actionRender.tag}
+      {...actionRender.props}
       icon={icon ? iconsComponents[icon] : null}
       highlighted={selected}
     >

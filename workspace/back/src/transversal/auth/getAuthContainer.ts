@@ -31,6 +31,12 @@ export class AuthService {
     return userAndSession ? userAndSession.user : null
   }
 
+  async findUser(req: Request) {
+    const user = await this.searchUser(req)
+    if (!user) throw new Error('User not found')
+    return user
+  }
+
   async searchUserAndSession(req: Request) {
     const sessionId = req.cookies['gommettesparty-session']
     if (!sessionId) return null

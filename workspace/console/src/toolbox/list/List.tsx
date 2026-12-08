@@ -5,7 +5,7 @@ import ListFrame from './ListFrame'
 import Divider from '../divider/Divider'
 import Centered from '../align/Centered'
 import IconButton from '../button/IconButton'
-import type { Action } from '../action/Action'
+import type { Action } from '@gommettesparty/toolbox/action/Action.js'
 
 type ListProps<Item> = {
   items: Item[]

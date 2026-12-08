@@ -164,3 +164,10 @@ export function createStickers(gameId: string) {
       post<Array<Sticker>>(`/games/${gameId}/stickers`, params),
   )
 }
+
+export function updateSticker(gameId: string, stickerId: string) {
+  return new ApiMutation(
+    (params: { code: string; color: string; location: string | null }) =>
+      patch<Sticker>(`/games/${gameId}/stickers/${stickerId}`, params),
+  )
+}

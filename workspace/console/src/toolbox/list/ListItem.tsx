@@ -6,10 +6,11 @@ import { WithSpace } from '../space/WithSpace'
 import { useTheme } from '../theme/hooks'
 import type { IconName } from '@gommettesparty/toolbox/icon/types.js'
 import T from '@gommettesparty/toolbox/text/T.js'
-import Link from '../action/Link'
 import { Asset } from '@gommettesparty/toolbox/asset/Asset.js'
 import Icon from '@gommettesparty/toolbox/icon/index.js'
-import type { Action } from '../action/Action'
+import type { Action } from '@gommettesparty/toolbox/action/Action.js'
+import Actionable from '@gommettesparty/toolbox/action/Actionable.js'
+import { actionableReset } from '@gommettesparty/toolbox/emotion/styles.js'
 
 const MEDIA_SIZE = getSpaceVariable(8)
 
@@ -49,8 +50,11 @@ export default function ListItem(props: ListItemProps) {
   } else if (left) {
     leading = left
   }
+
+  const containerCss = css(actionableReset)
+
   return (
-    <Link action={action}>
+    <Actionable action={action} css={containerCss}>
       <WithSpace horizontal={4} vertical={2}>
         {leading ? (
           <div
@@ -67,7 +71,7 @@ export default function ListItem(props: ListItemProps) {
           content
         )}
       </WithSpace>
-    </Link>
+    </Actionable>
   )
 }
 

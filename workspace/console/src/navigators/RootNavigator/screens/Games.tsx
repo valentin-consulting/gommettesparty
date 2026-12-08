@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { SubmitAction } from '../../../toolbox/action/Action'
+import { SubmitAction } from '@gommettesparty/toolbox/action/Action.js'
 import {
   createGame,
   getGames,

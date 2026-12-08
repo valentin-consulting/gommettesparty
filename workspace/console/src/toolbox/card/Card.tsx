@@ -1,12 +1,11 @@
 import { type PropsWithChildren } from 'react'
 import { Card as ReshapedCard } from 'reshaped'
 
-import {
-  type Action,
-  getActionAnchorProps,
-  getActionClickableProps,
-} from '../action/Action'
 import T from '@gommettesparty/toolbox/text/T.js'
+import {
+  ActionClass,
+  type Action,
+} from '@gommettesparty/toolbox/action/Action.js'
 
 type CardProps = PropsWithChildren<{
   title?: string
@@ -14,12 +13,12 @@ type CardProps = PropsWithChildren<{
 }>
 
 export default function Card(props: CardProps) {
-  const { title, action, children } = props
+  const { title, children } = props
+  const action = ActionClass.create(props.action)
+  const actionRender = action.getTagAndProps()
 
-  const anchorProps = action ? getActionAnchorProps(action) : {}
-  const clickableProps = action ? getActionClickableProps(action) : {}
   return (
-    <ReshapedCard {...anchorProps} {...clickableProps}>
+    <ReshapedCard as={actionRender.tag} {...actionRender.props}>
       {title ? <T>{title}</T> : null}
       {children}
     </ReshapedCard>

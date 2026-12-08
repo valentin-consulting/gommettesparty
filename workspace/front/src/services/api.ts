@@ -6,10 +6,10 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import type { User } from '../models/User'
-import type { Player } from '../models/Player'
 import dispatcher, { httpRequestEnded } from './dispatcher'
-import type { Subplayer } from '../models/Subplayer'
 import type { Game } from '../models/Game'
+import type { Sticker } from '../models/Sticker'
+import type { JoiningCode } from '../models/JoiningCode'
 
 const apiUrl = getEnvironmentVariable('apiUrl')
 
@@ -119,21 +119,11 @@ export function verifyCode() {
   )
 }
 
-export function getGame(code: string) {
-  return new ApiResource(['games', code], () =>
-    get<Game>('/games', { params: { code } }),
-  )
-}
+// Onboarding
 
-export function getPlayers(game: string, code: string) {
-  return new ApiResource(['players', code], () =>
-    get<Array<Player>>(`/games/${game}/players`, { params: { code } }),
-  )
-}
-
-export function getSubplayers(game: string, code: string) {
-  return new ApiResource(['game', game, 'subplayers'], () =>
-    get<Array<Subplayer>>(`/games/${game}/subplayers`, { params: { code } }),
+export function getJoiningCode(code: string) {
+  return new ApiResource(['joining-codes', code], () =>
+    get<JoiningCode>(`/joining-codes/${code}`),
   )
 }
 
@@ -143,8 +133,25 @@ export function linkPlayer() {
       post<void>(`/games/${params.game}/players/${params.player}/link`, null, {
         params: { code: params.code },
       }),
-  ).onSuccess(() => {
-    console.log('ON SUCCXESS')
-    reload((keys) => keys.includes('players'))
-  })
+  ).onSuccess(() => reload((keys) => keys.includes('joining-codes')))
+}
+
+export function markInstructionsRead() {
+  return new ApiMutation((params: { game: string; code: string }) =>
+    post<void>(`/games/${params.game}/players/mine/instructions_read`, null, {
+      params: { code: params.code },
+    }),
+  ).onSuccess(() => reload((keys) => keys.includes('joining-codes')))
+}
+
+// Playing
+
+export function getGame(game: string) {
+  return new ApiResource(['games', game], () => get<Game>(`/games/${game}`))
+}
+
+export function getStickers(game: string) {
+  return new ApiResource(['games', game, 'stickers'], () =>
+    get<Array<Sticker>>(`/games/${game}/stickers`),
+  )
 }

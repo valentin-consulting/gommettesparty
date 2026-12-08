@@ -10,7 +10,7 @@ type RouteViewProps<
   PathParams extends PathParamsBase,
   QueryParams extends QueryParamsBase,
 > = {
-  route: Route<PathParams, QueryParams>
+  route?: Route<PathParams, QueryParams>
   component: React.ComponentType
 }
 
@@ -22,7 +22,7 @@ export default function RouteView<
   const pathname = useLocationPathname()
   const routeSwitch = useRouteSwitch()
   const routeSwitchId = useId()
-  if (!props.route.matches(pathname)) return null
+  if (props.route && !props.route.matches(pathname)) return null
   if (routeSwitch && !routeSwitch.register(routeSwitchId)) return null
   const Wrapper = routeViewConfig.wrapper ?? Fragment
   return (

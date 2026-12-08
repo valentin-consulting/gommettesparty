@@ -1,6 +1,11 @@
 import { usePathParams } from '@gommettesparty/toolbox/routing/utilities/hooks.js'
 import { joinRoute } from './navigator'
-import { getGame, useData } from '../../services/api'
+import {
+  getJoiningCode,
+  markInstructionsRead,
+  useData,
+  useSubmit,
+} from '../../services/api'
 import Page from '../../components/Page'
 import WithSpace from '../../components/WithSpace'
 import colors from '../../constants/colors'
@@ -18,14 +23,20 @@ import Columns from '@gommettesparty/toolbox/layout/Columns.js'
 
 export default function PlayingInstructions() {
   const { code } = usePathParams(joinRoute)
-  const game = useData(getGame(code))
+  const { game, players } = useData(getJoiningCode(code))
+  const myPlayer = players.find((p) => p.booking === 'me')
 
-  const onSubmit = () => {}
+  if (!myPlayer) throw new Error('My player not found')
+
+  const markRead = useSubmit(markInstructionsRead())
+  const onSubmit = () => {
+    markRead({ game: game.id, code })
+  }
 
   return (
     <Page>
       <WithSpace>
-        <PageHeader back />
+        <PageHeader />
         <Asset src={logoRectangle} ratio={600 / 300} />
         <Spacer />
         <Card>

@@ -1,4 +1,4 @@
-import { asc, count, desc, eq, max, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, max, sql } from 'drizzle-orm'
 import oneOrFail from '../../toolbox/drizzle/oneOrFail.js'
 import oneOrNull from '../../toolbox/drizzle/oneOrNull.js'
 import type { Database } from './getDataContainer.js'
@@ -161,6 +161,19 @@ export default class Data {
       .then(oneOrFail)
   }
 
+  selectPlayerByGameAndUser(game: string, user: string) {
+    return this.db
+      .select()
+      .from(this.schema.Player)
+      .where(
+        and(
+          eq(this.schema.Player.game, game),
+          eq(this.schema.Player.user, user),
+        ),
+      )
+      .then(oneOrFail)
+  }
+
   selectPlayersByGame(game: string) {
     return this.db
       .select()
@@ -260,6 +273,8 @@ export default class Data {
         color: this.schema.Sticker.color,
         order: this.schema.Sticker.order,
         points: this.schema.Sticker.points,
+        location: this.schema.Sticker.location,
+        discoveredAt: this.schema.Sticker.discoveredAt,
       })
       .from(this.schema.Sticker)
       .where(eq(this.schema.Sticker.game, game))
@@ -315,7 +330,30 @@ export default class Data {
           color: this.schema.Sticker.color,
           order: this.schema.Sticker.order,
           points: this.schema.Sticker.points,
+          location: this.schema.Sticker.location,
         })
     })
+  }
+
+  updateSticker(
+    game: string,
+    id: string,
+    values: { code: string; color: string; location: string | null },
+  ) {
+    return this.db
+      .update(this.schema.Sticker)
+      .set(values)
+      .where(
+        and(eq(this.schema.Sticker.id, id), eq(this.schema.Sticker.game, game)),
+      )
+      .returning({
+        id: this.schema.Sticker.id,
+        code: this.schema.Sticker.code,
+        color: this.schema.Sticker.color,
+        order: this.schema.Sticker.order,
+        points: this.schema.Sticker.points,
+        location: this.schema.Sticker.location,
+      })
+      .then(oneOrFail)
   }
 }

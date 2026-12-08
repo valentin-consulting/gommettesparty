@@ -4,4 +4,5 @@ export type Sticker = {
   color: string
   order: number
   points: number
+  location: string | null
 }

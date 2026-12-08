@@ -49,6 +49,7 @@ export function getTextInfosCss(infos: TextInfos) {
     fontWeight: weight ? textWeights[weight] : undefined,
     textAlign: align ? textAlignments[align] : undefined,
     color: color ? color : undefined,
+    lineHeight: 1.5,
   })
 }
 

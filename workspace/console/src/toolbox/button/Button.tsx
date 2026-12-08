@@ -1,13 +1,12 @@
 import { Button as ReshapedButton } from 'reshaped'
 
 import type { ButtonFeeling, ButtonRole, ButtonSize } from './types'
-import {
-  getActionAnchorProps,
-  getActionButtonProps,
-  getActionClickableProps,
-  type Action,
-} from '../action/Action'
+
 import { buttonSize, feelingColor, roleVariant } from './constants'
+import {
+  ActionClass,
+  type Action,
+} from '@gommettesparty/toolbox/action/Action.js'
 
 type ButtonProps = {
   label: string
@@ -18,24 +17,16 @@ type ButtonProps = {
 }
 
 export default function Button(props: ButtonProps) {
-  const {
-    feeling = 'normal',
-    role = 'main',
-    action,
-    label,
-    size = 'normal',
-  } = props
-  const anchorProps = getActionAnchorProps(action)
-  const clickableProps = getActionClickableProps(action)
-  const buttonProps = getActionButtonProps(action)
+  const { feeling = 'normal', role = 'main', label, size = 'normal' } = props
+  const action = ActionClass.create(props.action)
+  const actionRender = action.getTagAndProps()
   const color = feelingColor[feeling]
   const variant = roleVariant[role]
   const r_size = buttonSize[size]
   return (
     <ReshapedButton
-      {...anchorProps}
-      {...clickableProps}
-      {...buttonProps}
+      as={actionRender.tag}
+      {...actionRender.props}
       color={color}
       variant={variant}
       size={r_size}

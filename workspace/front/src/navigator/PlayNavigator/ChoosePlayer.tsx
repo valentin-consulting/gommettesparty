@@ -1,12 +1,6 @@
 import { usePathParams } from '@gommettesparty/toolbox/routing/utilities/hooks.js'
 import { joinRoute } from './navigator'
-import {
-  getGame,
-  getPlayers,
-  getSubplayers,
-  useData,
-  useSubmit,
-} from '../../services/api'
+import { getJoiningCode, useData, useSubmit } from '../../services/api'
 import Page from '../../components/Page'
 import PageHeader from '../../components/PageHeader'
 import PageIntro from '../../components/PageIntro'
@@ -25,9 +19,7 @@ import { useMergedNames } from '@gommettesparty/toolbox/adaptation/useMergedName
 
 export default function ChoosePlayer() {
   const { code } = usePathParams(joinRoute)
-  const game = useData(getGame(code))
-  const players = useData(getPlayers(game.id, code))
-  const subplayers = useData(getSubplayers(game.id, code))
+  const { game, players, subplayers } = useData(getJoiningCode(code))
 
   const bookables = players.filter((player) => !player.booking)
   const booked = players.filter((player) => !!player.booking)
@@ -46,7 +38,7 @@ export default function ChoosePlayer() {
   return (
     <Page>
       <WithSpace>
-        <PageHeader back />
+        <PageHeader />
         <PageIntro
           title="Qui est tu ?"
           description="Choisis ton prénom pour commencer l'aventure."

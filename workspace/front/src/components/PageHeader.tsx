@@ -5,11 +5,11 @@ import { logout, useSubmit } from '../services/api'
 import LetterAvatar from '@gommettesparty/toolbox/avatar/LetterAvatar.js'
 
 type PageHeaderProps = {
-  back: boolean
+  back?: boolean
 }
 
 export default function PageHeader(props: PageHeaderProps) {
-  const { back } = props
+  const { back = false } = props
   const me = useMe()
 
   const onLogout = useSubmit(logout())

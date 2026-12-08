@@ -72,6 +72,12 @@ const colorSchema = coerce(
   (value) => value.trim().toUpperCase(),
 )
 
+const stickerCodeSchema = coerce(
+  refine(string(), 'Code', (value) => /^[A-Z]{3}$/.test(value)),
+  string(),
+  (value) => value.trim().toUpperCase(),
+)
+
 const countSchema = min(integer(), 1)
 
 function generateStickerCode() {
@@ -209,6 +215,24 @@ export default async function manage(container: Container<AuthDependencies>) {
     )
     res.json(toSticker.all(stickers))
   })
+
+  router.patch('/games/:game/stickers/:sticker', async (req, res) => {
+    const payload = create(
+      req.body,
+      object({
+        code: stickerCodeSchema,
+        color: colorSchema,
+        location: freeTextSchema,
+      }),
+    )
+    await data.selectGameById(req.params.game)
+    const sticker = await data.updateSticker(
+      req.params.game,
+      req.params.sticker,
+      payload,
+    )
+    res.json(toSticker.one(sticker))
+  })
 }
 
 const toGame = createAdapter<GameRow, Game, string>((rows, frontUrl) => {
@@ -265,7 +289,7 @@ const toManager = createAdapter<ManagerRow, Manager>((rows) => {
 })
 
 const toSticker = createAdapter<
-  Pick<StickerRow, 'id' | 'code' | 'color' | 'order' | 'points'>,
+  Pick<StickerRow, 'id' | 'code' | 'color' | 'order' | 'points' | 'location'>,
   Sticker
 >((rows) => {
   return rows.map((row) => {
@@ -275,6 +299,7 @@ const toSticker = createAdapter<
       color: row.color,
       order: row.order,
       points: row.points,
+      location: row.location,
     }
     return sticker
   })

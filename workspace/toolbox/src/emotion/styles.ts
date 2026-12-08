@@ -6,3 +6,7 @@ export const verticalFullCenter = css({
   justifyContent: 'center',
   alignItems: 'center',
 })
+
+export const actionableReset = css({
+  all: 'unset',
+})
